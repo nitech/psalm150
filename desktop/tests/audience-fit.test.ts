@@ -25,6 +25,19 @@ describe("planSongFit", () => {
     expect(needsWrap(fit, 1)).toBe(false);
   });
 
+  it("judges wrapping against the wrap reference, not the maximum", () => {
+    // Whole, the stanza fits at 120: below 0.7 of the maximum (200), but not
+    // of the reference (150), so its lines stay whole.
+    const fit = planSongFit({
+      ...screen,
+      wrapReferenceFont: 150,
+      slides: [{ width: 667, height: 100 }],
+      wrappedFits: () => true,
+    });
+    expect(fit.font).toBeCloseTo(120, 0);
+    expect(needsWrap(fit, 0)).toBe(false);
+  });
+
   it("is limited by height as well as width", () => {
     expect(plan([{ width: 400, height: 800 }]).font).toBeCloseTo(50);
   });

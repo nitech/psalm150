@@ -1,8 +1,8 @@
 use crate::library::chordpro::{LyricLine, SongSection};
 use crate::projection::SlideTheme;
 
-const LINE_HEIGHT_RATIO: f32 = 1.28;
-const LINE_GAP_RATIO: f32 = 0.35;
+const LINE_HEIGHT_RATIO: f32 = 1.15;
+const LINE_GAP_RATIO: f32 = 0.1;
 const CHAR_WIDTH_RATIO: f32 = 0.52;
 const SCREEN_PADDING: u32 = 64;
 const OVERLAY_RESERVE: u32 = 88;

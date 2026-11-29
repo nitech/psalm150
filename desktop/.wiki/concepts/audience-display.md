@@ -20,7 +20,7 @@ sources:
   - id: fit-test
     resource: /tests/audience-fit.test.ts
     title: planSongFit unit tests
-generated: { by: agent, at: 2026-11-03T12:00:00Z }
+generated: { by: agent, at: 2026-11-29T12:00:00Z }
 ---
 
 # Audience display
@@ -56,11 +56,16 @@ stanza to stanza.
   `planSongFit` (`audience-fit.ts`). The result is cached by screen size,
   font and words, so moving between stanzas measures nothing.
 - `planSongFit` gives the song one font: the largest at which every stanza
-  fits the screen minus padding, at most `MAX_FONT_SCREEN_SHARE = 0.1` of the
-  window height (108 px at 1080p). The theme's font size no longer sets the
+  fits the screen minus padding, at most `MAX_FONT_SCREEN_SHARE = 0.14` of the
+  window height (151 px at 1080p). The theme's font size no longer sets the
   size.
+- Lines are tight: `line-height: 1.15` and `0.1em` between lines (until
+  2026-11-29 1.28 and 0.35em, a third more height per line), so a stanza
+  limited by the screen's height is about 30 % larger.
 - A stanza whose width alone would hold it below `MIN_UNWRAPPED_WIDTH_SCALE =
-  0.7` of the size it could otherwise have is judged too long to keep whole:
+  0.7` of the size it could otherwise have (capped at
+  `WRAP_REFERENCE_SCREEN_SHARE = 0.1` of the height, not the maximum, so the
+  higher maximum does not break lines) is judged too long to keep whole:
   it wraps (`.wrap`: `pre-wrap`, `text-wrap: balance`, the screen's width),
   and a binary search on the hidden block finds the largest font at which it
   still fits wrapped, which may lower the song's size. A stanza only wraps

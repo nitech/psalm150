@@ -8,7 +8,13 @@ import {
 } from "../projection-client";
 import type { ProjectionSnapshot, ProjectionState, SlidePayload, SlideTheme } from "../api";
 import { activeStanzaIndex, buildStanzaMarkers } from "../stanza-markers";
-import { MAX_FONT_SCREEN_SHARE, needsWrap, planSongFit, type SongFit } from "../audience-fit";
+import {
+  MAX_FONT_SCREEN_SHARE,
+  WRAP_REFERENCE_SCREEN_SHARE,
+  needsWrap,
+  planSongFit,
+  type SongFit,
+} from "../audience-fit";
 import { Psa150Element } from "./base";
 
 /**
@@ -259,6 +265,7 @@ export class Psa150Audience extends Psa150Element {
         availableHeight: height,
         baseFont: MEASURE_FONT,
         maxFont: window.innerHeight * MAX_FONT_SCREEN_SHARE,
+        wrapReferenceFont: window.innerHeight * WRAP_REFERENCE_SCREEN_SHARE,
         slides: words.map((_, index) => {
           const box = show(index, false, MEASURE_FONT);
           return { width: box.width, height: box.height };

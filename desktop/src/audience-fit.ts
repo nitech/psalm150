@@ -16,7 +16,14 @@
 export const MIN_UNWRAPPED_WIDTH_SCALE = 0.7;
 
 /** The largest lyric font, as a share of the screen's height. */
-export const MAX_FONT_SCREEN_SHARE = 0.1;
+export const MAX_FONT_SCREEN_SHARE = 0.14;
+
+/**
+ * The size a stanza is judged against before it may wrap, as a share of the
+ * screen's height. Kept apart from the maximum, so a higher maximum makes
+ * short songs larger without breaking the lines of longer ones.
+ */
+export const WRAP_REFERENCE_SCREEN_SHARE = 0.1;
 
 /** Smallest font ever chosen, so a broken measurement cannot hide the words. */
 export const MIN_FONT = 12;
@@ -34,6 +41,8 @@ export interface SongFitInput {
   /** The font size the stanzas were measured at. */
   baseFont: number;
   maxFont: number;
+  /** The size a stanza is judged against before it may wrap; defaults to `maxFont`. */
+  wrapReferenceFont?: number;
   slides: SlideSize[];
   /** Whether stanza `index`, wrapped to the available width, fits at `font`. */
   wrappedFits: (index: number, font: number) => boolean;
@@ -50,6 +59,7 @@ export function planSongFit(input: SongFitInput): SongFit {
   const width = Math.max(1, input.availableWidth);
   const height = Math.max(1, input.availableHeight);
   const maxFont = Math.max(MIN_FONT, input.maxFont);
+  const wrapReference = Math.min(maxFont, input.wrapReferenceFont ?? maxFont);
   const scale = (available: number, content: number) =>
     Number.isFinite(content) && content > 0 ? available / content : Infinity;
   const unwrappedFonts = input.slides.map(
@@ -61,7 +71,7 @@ export function planSongFit(input: SongFitInput): SongFit {
   let font = maxFont;
   const wrapping: number[] = [];
   unwrappedFonts.forEach((unwrapped, index) => {
-    if (unwrapped >= MIN_UNWRAPPED_WIDTH_SCALE * Math.min(maxFont, heightFonts[index])) {
+    if (unwrapped >= MIN_UNWRAPPED_WIDTH_SCALE * Math.min(wrapReference, heightFonts[index])) {
       font = Math.min(font, unwrapped);
     } else {
       wrapping.push(index);

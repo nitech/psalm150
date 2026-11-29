@@ -17,7 +17,7 @@ sources:
   - id: song-cmd
     resource: /src-tauri/src/commands/song_v2.rs
     title: Preview, active project, save and transpose inputs
-generated: { by: agent, at: 2026-09-13T14:00:00Z }
+generated: { by: agent, at: 2026-11-29T12:00:00Z }
 ---
 
 # Slide pipeline
@@ -53,14 +53,14 @@ save and transpose rebuild the same session. The result is stored in
 | Constant | Value | Meaning |
 | --- | --- | --- |
 | `CHAR_WIDTH_RATIO` | 0.52 | Assumed average glyph width as a fraction of font size |
-| `LINE_HEIGHT_RATIO` | 1.28 | Mirrors `--psa150-line-height` in the audience CSS |
-| `LINE_GAP_RATIO` | 0.35 | Mirrors the `0.35em` gap between `.audience-line`s |
+| `LINE_HEIGHT_RATIO` | 1.15 | Mirrors `--psa150-line-height` in the audience CSS |
+| `LINE_GAP_RATIO` | 0.1 | Mirrors the `0.1em` gap between `.audience-line`s |
 | `SCREEN_PADDING` | 64 | Per side; mirrors the audience padding clamp |
 | `OVERLAY_RESERVE` | 88 | Reserved when any overlay flag is on |
 | `STANZA_COUNTER_RESERVE` | 56 | Always reserved |
 
 `max_chars_per_row = floor((projection_width - margins - 2*64) / (font * 0.52))`, minimum 8.
-`max_visual_units = floor(available_height / (font * (1.28 + 0.35)))`, clamped to 2..24.
+`max_visual_units = floor(available_height / (font * (1.15 + 0.1)))`, clamped to 2..24.
 `projection_width/height` default to 1920x1080 in `SlideTheme`. The budget is in
 CSS pixels of the theme font and is not DPI-aware; windows narrower than that
 (the simulated display is 960x540) rely on the

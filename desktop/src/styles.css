@@ -3171,7 +3171,7 @@ body.projection {
 body.audience-projection {
   --psa150-font-family: "Geist", "Inter", system-ui, sans-serif;
   --psa150-font-size: 48px;
-  --psa150-line-height: 1.28;
+  --psa150-line-height: 1.15;
   --psa150-font-weight: 500;
   --psa150-font-style: normal;
   /* Pure white on pure black: the most contrast a projector gives. */
@@ -3257,7 +3257,7 @@ body.audience-projection {
 }
 
 .audience-line + .audience-line {
-  margin-top: 0.35em;
+  margin-top: 0.1em;
 }
 
 @keyframes audience-in {

@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-11-29
+* **Larger words on the projector**: audience lines are tighter (`line-height` 1.15, `0.1em` between lines, was 1.28 and 0.35em; `split.rs` mirrors them), and the largest font is 0.14 of the screen's height (was 0.1). Whether a stanza wraps is still judged against 0.1 of the height (`WRAP_REFERENCE_SCREEN_SHARE`), so lines that stayed whole still do. Pages touched: audience-display, slide-pipeline.
+
 ## 2026-11-15
 * **Changes made elsewhere arrive at once**: `server_changes.rs` keeps a long poll open on the song server's `GET /api/v1/library/changes` while a server library is connected. A song changed on a phone or in the web client is fetched into the offline copy under its file name, indexed, and rebuilt on the projector where it was (`server_song_changed`, the path saves take, now shared as `song_file_changed` in `song_v2.rs`); a deleted one leaves the copy; a changed set runs the set sync at once. The first poll, and any after a server restart, compares the copy with `GET /songs/versions` and fetches only what differs. New event `server-songs-changed`: the console reloads the song it shows, or toasts when it has unsaved corrections. Pages touched: server-library, ipc-contract, index.
 
