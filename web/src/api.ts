@@ -409,6 +409,14 @@ export class SongServerApi {
     });
   }
 
+  /**
+   * Deletes the song for the whole church; it can be restored. A song saved
+   * since `baseRevisionId` is not deleted (409).
+   */
+  async deleteSong(id: string, baseRevisionId: string): Promise<void> {
+    await this.requestEmpty(`/songs/${id}?base_revision_id=${baseRevisionId}`, { method: "DELETE" });
+  }
+
   listSets(): Promise<SetSummary[]> {
     return this.request("/sets");
   }

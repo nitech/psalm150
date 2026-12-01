@@ -811,6 +811,7 @@ export function songPage(ctx: LibraryContext, song: SongDetail, place: SongPlace
       keepAwake: canKeepScreenOn() ? { on: keepScreenOn() } : undefined,
       share: true,
       edit: ctx.canEdit ? { href: `#/songs/${song.id}/edit` } : undefined,
+      delete: ctx.canEdit || undefined,
     });
     // A phone's bar has room for the fixed icons and ⋮ only; wider, the
     // often used ones come in beside them.
@@ -967,6 +968,9 @@ export function songPage(ctx: LibraryContext, song: SongDetail, place: SongPlace
       case "history":
         openSongHistory(songHistory(ctx), song, () => ctx.navigate(`#/songs/${song.id}`, true));
         break;
+      case "delete":
+        void deleteSong(ctx, song);
+        break;
     }
   }
 
@@ -995,6 +999,28 @@ export function songPage(ctx: LibraryContext, song: SongDetail, place: SongPlace
     unsubscribeFavorites();
   };
   return { cleanup, redrawBarStart };
+}
+
+/**
+ * Deletes the song for everyone in the church, after asking. It is a soft
+ * delete the API can undo (`POST /songs/{id}/restore`). A song saved since
+ * this page read it is not deleted, so a newer edit is never lost unseen.
+ */
+function deleteSong(ctx: LibraryContext, song: SongDetail): Promise<void> {
+  if (!confirm(t("Delete “{name}” for everyone?", { name: song.title }))) return Promise.resolve();
+  return ctx.run(async () => {
+    try {
+      await ctx.api.deleteSong(song.id, song.revision_id);
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 409) throw new Error(t("Someone changed this song after you opened it. Go back and try again."));
+      throw error;
+    }
+    recentSongs.delete(song.id);
+    showToast(t("Deleted {name}.", { name: song.title }));
+    void ctx.currentSet.refresh().catch(() => undefined);
+    void ctx.favorites.refresh().catch(() => undefined);
+    ctx.navigate("#/songs", true);
+  });
 }
 
 async function copyLyrics(title: string, text: string): Promise<void> {

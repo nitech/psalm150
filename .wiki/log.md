@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-01
+* **Delete a song on the web**: leaders and owners have **Delete song** at the end of a song's ⋮ (the shared `songBarActions` `delete` the desktop already had). It asks for confirmation, sends `DELETE /songs/{id}?base_revision_id=` (a song saved since is not deleted: 409), and returns to the song list. Restoring is still API only. Pages touched: web-client, gaps.
+
 ## 2026-11-21
 * **The recordings well comes up on phones**: below 900 px the cog's well rises from the bottom of the screen like the editor's, instead of hanging under the player. The song page's swipe to the next or previous song no longer starts on the player or its well (`data-no-swipe`, `transitions.ts`), so dragging the scrubber does not change song. Pages touched: web-client.
 * **A set editor row opens its song anywhere**: in the set editor (and its search) a tap anywhere on a song row opens the song, not only its title; the title link's `::after` covers the row, and the grip, + and × sit above it. A swipe still deletes, and a tap on an open row still closes it. Pages touched: none (behaviour only).
