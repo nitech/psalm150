@@ -320,7 +320,12 @@ are not affected.
   short; wider, up to two. Everything else is in **⋮** with icon and
   text: **Transpose** (icon "C → D", `transpose`; a row with − and + to tap and the key between them; the
   menu stays open while stepping), Add to a (another) set, Copy the words,
-  and for leaders on a song with no chords **Chords from the web** (below). Transpose is always in ⋮ ("− G +"), never in the bar, however much it is used: it is too wide for a phone's bar (`menuOnly`). The key
+  and for leaders on a song with no chords **Chords from the web** (below),
+  and for leaders last **Delete song** (red, `menuOnly`): it asks first
+  ("Delete “…” for everyone?"), sends `DELETE /songs/{id}` with the
+  revision the page shows as `base_revision_id` (a 409 says someone changed
+  it), then goes to the song list with a toast. It is the API's soft delete;
+  the web has no screen to restore it yet. Transpose is always in ⋮ ("− G +"), never in the bar, however much it is used: it is too wide for a phone's bar (`menuOnly`). The key
   is the song's `{key}`, else a guess from its chords (`guessKey`: the key
   whose scale fits most chords, the last chord being home counting most,
   major over its relative minor on a tie), moved with the transpose; with no
@@ -932,8 +937,8 @@ removes the attribute. The `theme-color` meta follows the chosen theme.
 
 ## Not exposed
 
-Revision history (`/songs/{id}/revisions` and single revisions), deleting
-and restoring songs, deleted and restored sets, paging past the first 100
+Revision history (`/songs/{id}/revisions` and single revisions), deleted
+songs and restoring them, deleted and restored sets, paging past the first 100
 sets, the `from` filter on sets, renaming the church, and choosing a church at
 sign-in.
 
