@@ -2,7 +2,10 @@
 //! next. (A YouTube video of it is song metadata, `{meta: youtube …}`.)
 //!
 //! Anyone signed in to the church (desktops too) lists and plays them;
-//! leaders and owners record and remove them. A recording is the audio as
+//! leaders and owners record and remove them. When the church opened its
+//! library to everyone (`public_library`), anyone lists and plays its songs'
+//! recordings without a token (`/public/songs/{song_id}/recordings`), without
+//! the names of who recorded them. A recording is the audio as
 //! the browser made it, kept as a file under the media directory
 //! (`PSA150_MEDIA_DIR`) with its details in PostgreSQL.
 //!
@@ -182,6 +185,14 @@ pub fn router() -> Router<AppState> {
             post(link_recording),
         )
         .route("/public/recordings/{key}", get(play_recording))
+        .route(
+            "/public/songs/{song_id}/recordings",
+            get(list_public_recordings),
+        )
+        .route(
+            "/public/songs/{song_id}/recordings/{recording_id}/audio",
+            get(play_public_recording),
+        )
 }
 
 /// A song's recordings, oldest first, without their audio.
@@ -203,9 +214,69 @@ pub async fn list_recordings(
 ) -> Result<Json<Vec<SongRecording>>, AppError> {
     let auth = authenticate(&headers, &state).await?;
     ensure_song(&state.pool, auth.church_id, song_id).await?;
-    let recordings = sqlx::query_as::<_, SongRecording>(
+    Ok(Json(
+        read_recordings(&state.pool, auth.church_id, song_id, true).await?,
+    ))
+}
+
+/// Anyone: the recordings of a song in a public library, oldest first,
+/// without their audio or who recorded them.
+#[utoipa::path(
+    get,
+    path = "/api/v1/public/songs/{song_id}/recordings",
+    params(("song_id" = Uuid, Path)),
+    responses((status = 200, body = [SongRecording]), (status = 404, body = ErrorBody))
+)]
+pub async fn list_public_recordings(
+    State(state): State<AppState>,
+    Path(song_id): Path<Uuid>,
+) -> Result<Json<Vec<SongRecording>>, AppError> {
+    let church_id = public_song_church(&state.pool, song_id).await?;
+    Ok(Json(
+        read_recordings(&state.pool, church_id, song_id, false).await?,
+    ))
+}
+
+/// Anyone: a recording's audio, of a song in a public library. Answers
+/// `Range`; 404 once the church closes its library.
+#[utoipa::path(
+    get,
+    path = "/api/v1/public/songs/{song_id}/recordings/{recording_id}/audio",
+    params(("song_id" = Uuid, Path), ("recording_id" = Uuid, Path)),
+    responses(
+        (status = 200, description = "The audio", content_type = "audio/*", body = Vec<u8>),
+        (status = 206, description = "The part of the audio asked for with `Range`"),
+        (status = 404, body = ErrorBody)
+    )
+)]
+pub async fn play_public_recording(
+    State(state): State<AppState>,
+    Path((song_id, recording_id)): Path<(Uuid, Uuid)>,
+    request: Request,
+) -> Result<Response, AppError> {
+    let church_id = public_song_church(&state.pool, song_id).await?;
+    let content_type = playable_type(&state.pool, church_id, recording_id, Some(song_id)).await?;
+    serve(
+        state.media.recording_path(church_id, recording_id),
+        &content_type,
+        request,
+        // Short, so closing the library soon stops it playing.
+        "public, max-age=600",
+    )
+    .await
+}
+
+/// A song's recordings, oldest first; `with_names` says who recorded them.
+async fn read_recordings(
+    pool: &PgPool,
+    church_id: Uuid,
+    song_id: Uuid,
+    with_names: bool,
+) -> Result<Vec<SongRecording>, AppError> {
+    Ok(sqlx::query_as::<_, SongRecording>(
         "SELECT r.id, r.song_id, r.title, r.content_type, r.duration_ms, r.byte_size,
-                COALESCE(u.display_name, d.name) AS created_by_name, r.created_at
+                CASE WHEN $3 THEN COALESCE(u.display_name, d.name) END AS created_by_name,
+                r.created_at
          FROM song_recordings r
          LEFT JOIN users u ON u.id = r.created_by
          LEFT JOIN device_tokens d ON d.id = r.created_by_device
@@ -213,10 +284,22 @@ pub async fn list_recordings(
          ORDER BY r.created_at, r.id",
     )
     .bind(song_id)
-    .bind(auth.church_id)
-    .fetch_all(&state.pool)
-    .await?;
-    Ok(Json(recordings))
+    .bind(church_id)
+    .bind(with_names)
+    .fetch_all(pool)
+    .await?)
+}
+
+/// The church of a song in a public library; 404 for any other song.
+async fn public_song_church(pool: &PgPool, song_id: Uuid) -> Result<Uuid, AppError> {
+    sqlx::query_scalar::<_, Uuid>(
+        "SELECT s.church_id FROM songs s JOIN churches c ON c.id = s.church_id
+         WHERE s.id = $1 AND s.deleted_at IS NULL AND c.public_library",
+    )
+    .bind(song_id)
+    .fetch_optional(pool)
+    .await?
+    .ok_or_else(|| AppError::NotFound("song was not found".into()))
 }
 
 /// Leaders, owners and desktops: saves a recording of how the song is played.

@@ -74,6 +74,8 @@ the lower of its own `role` and its person's
 | GET | `/public/songs?q=&limit=&offset=&sort=&direction=&key=&key_mode=` | none | 200 `SongSummary[]` | Same search, key filter and paging as `/songs`, over every church whose library is public; empty when none is | yes (signed out) | – |
 | GET | `/public/songs/keys` | none | 200 `SongKeyCount[]` | As `/songs/keys`, over the public libraries | yes (signed out) | – |
 | GET | `/public/songs/{id}` | none | 200 `SongDetail` | 404 when missing, deleted or in a private library | yes (signed out) | – |
+| GET | `/public/songs/{id}/recordings` | none | 200 `SongRecording[]` | As `/songs/{id}/recordings` for a song in a public library, with `created_by_name` always `null` (visitors do not see who recorded); 404 when missing, deleted or in a private library | yes (signed out) | – |
+| GET | `/public/songs/{id}/recordings/{recording_id}/audio` | none | 200 or 206 audio | The audio of a public library song's recording, streamed, answering `Range`; checked on every request, so closing the library stops it (`Cache-Control: public, max-age=600`); 404 when the song is private, deleted or not the recording's | yes (`<audio>`, signed out) | – |
 | GET | `/setup` | none | 200 `{initialized}` | | yes | – |
 | POST | `/setup` | none | 201 `SessionResponse` | 409 once done, before any password is hashed; password at least 10 characters | yes | – |
 | POST | `/session` | none | 200 `SessionResponse` | Body `{username, password, church_id?}`; `church_id` picks one of the person's churches (default: the one joined first); 401 `username or password is incorrect`, also for a church they are not in; 429 with `Retry-After` after 5 failures for the username or 30 from the client in 15 minutes ([limits](auth-and-roles.md#limits-on-wrong-passwords)) | yes | – |
@@ -206,8 +208,9 @@ Swagger group by them.
 The `BearerAuth` modifier declares an HTTP `bearer` security scheme, and every
 operation that needs a token carries `security(("bearer" = []))`. The test
 `openapi_describes_every_operation` reads the served document and fails when
-an operation outside its list of sixteen public ones (`/health`, `/info`,
-both `/setup`, `POST /session`, the two `/public/songs` reads, the two
+an operation outside its list of public ones (`/health`, `/info`,
+both `/setup`, `POST /session`, the `/public/songs` reads (songs, keys, a
+song, its recordings and their audio), the two
 `/public/rooms` reads, the six `/public/sets` operations and
 `POST /desktop-auth/token`) lacks the scheme, when a public one has it, or
 when a documented operation is not routed (the router's bare 404 or a 405),
