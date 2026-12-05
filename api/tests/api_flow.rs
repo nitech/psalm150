@@ -4400,7 +4400,7 @@ async fn desktop_revisions_name_their_person(pool: PgPool) {
 }
 
 /// When the church's library is public, anyone lists and plays its songs'
-/// recordings, without who recorded them; recording and removing still need
+/// recordings, with who recorded them; recording and removing still need
 /// a leader.
 #[sqlx::test(migrations = "./migrations")]
 async fn public_library_recordings(pool: PgPool) {
@@ -4444,7 +4444,7 @@ async fn public_library_recordings(pool: PgPool) {
     assert_eq!(listed.0, StatusCode::OK);
     assert_eq!(listed.1[0]["id"], recording_id.as_str());
     assert_eq!(listed.1[0]["title"], "Piano intro");
-    assert_eq!(listed.1[0]["created_by_name"], Value::Null);
+    assert_eq!(listed.1[0]["created_by_name"], "Test Owner");
     let played = send_bytes(&app, "GET", &public_audio, None, "audio/webm", Vec::new()).await;
     assert_eq!(played.0, StatusCode::OK);
     assert_eq!(played.1, "audio/webm;codecs=opus");

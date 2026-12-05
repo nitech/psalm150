@@ -1,6 +1,7 @@
 # Directory Update Log
 
 ## 2026-12-05
+* **Visitors see who recorded**: `GET /public/songs/{id}/recordings` names who made each recording (`created_by_name`), as the church's own list does, so visitors see the maker instead of "Someone". Pages touched: api-contract, web-client.
 * **Visitors play a public library's recordings**: a song opened without signing in from a public library shows its recording pills and player like a signed-in reader's. New public routes `GET /public/songs/{id}/recordings` (as the church's list, but `created_by_name` always `null`) and `GET /public/songs/{id}/recordings/{recording_id}/audio` (streamed, `Range`, checked against `public_library` on every request, 10-minute cache). The web client's `songRecordings` and `recordingLink` use them when signed out. Recording, removing and play links still need a token. Tested (`public_library_recordings`). Pages touched: api-contract, web-client.
 
 ## 2026-12-01

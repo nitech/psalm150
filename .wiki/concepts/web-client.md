@@ -246,8 +246,8 @@ are not affected.
   YouTube link (any usual form, opened as `watch?v=` in a new tab; public
   visitors see it too). For anyone signed in, a pill per recording with its
   maker's initials, Play and its length; visitors reading a public library
-  get the same pills and player, through `/public/songs/{id}/recordings`,
-  without the maker ("Someone"). Tapping a pill grows it into the
+  get the same pills and player, makers included, through
+  `/public/songs/{id}/recordings`. Tapping a pill grows it into the
   player (the whole width on a phone, at most 560 px wider): the initials,
   Play / Pause, a scrubber (a range field: drag or arrow keys to seek, its
   value read as "0:18 of 4:08") with the time, and a cog. The cog opens a

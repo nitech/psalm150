@@ -74,7 +74,7 @@ the lower of its own `role` and its person's
 | GET | `/public/songs?q=&limit=&offset=&sort=&direction=&key=&key_mode=` | none | 200 `SongSummary[]` | Same search, key filter and paging as `/songs`, over every church whose library is public; empty when none is | yes (signed out) | – |
 | GET | `/public/songs/keys` | none | 200 `SongKeyCount[]` | As `/songs/keys`, over the public libraries | yes (signed out) | – |
 | GET | `/public/songs/{id}` | none | 200 `SongDetail` | 404 when missing, deleted or in a private library | yes (signed out) | – |
-| GET | `/public/songs/{id}/recordings` | none | 200 `SongRecording[]` | As `/songs/{id}/recordings` for a song in a public library, with `created_by_name` always `null` (visitors do not see who recorded); 404 when missing, deleted or in a private library | yes (signed out) | – |
+| GET | `/public/songs/{id}/recordings` | none | 200 `SongRecording[]` | As `/songs/{id}/recordings` for a song in a public library, with who recorded each; 404 when missing, deleted or in a private library | yes (signed out) | – |
 | GET | `/public/songs/{id}/recordings/{recording_id}/audio` | none | 200 or 206 audio | The audio of a public library song's recording, streamed, answering `Range`; checked on every request, so closing the library stops it (`Cache-Control: public, max-age=600`); 404 when the song is private, deleted or not the recording's | yes (`<audio>`, signed out) | – |
 | GET | `/setup` | none | 200 `{initialized}` | | yes | – |
 | POST | `/setup` | none | 201 `SessionResponse` | 409 once done, before any password is hashed; password at least 10 characters | yes | – |
