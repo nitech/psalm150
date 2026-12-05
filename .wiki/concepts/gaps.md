@@ -124,8 +124,8 @@ generated: { by: agent, at: 2026-11-03T08:30:00Z }
 - **Import dedup** is by exact bytes against current revisions only.
   `filename` is ignored.
 - **Export** holds the whole ZIP in memory; beyond the id manifest it carries no metadata.
-- **Deleted songs** can be listed and restored through the API, but the web
-  client can neither delete nor restore songs.
+- **Deleted songs** can be listed and restored through the API; the web
+  client deletes songs (⋮ on a song) but cannot list or restore them.
 - **Revision history**, including any revision's source, can be read through
   the API but not in the web client, and revisions do not say who saved them.
 - **Limits on wrong passwords are in memory** and per process, like the
