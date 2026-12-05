@@ -117,6 +117,8 @@ pub const EXPORT_MANIFEST: &str = "psa150-manifest.json";
         crate::song_media::delete_recording,
         crate::song_media::link_recording,
         crate::song_media::play_recording,
+        crate::song_media::list_public_recordings,
+        crate::song_media::play_public_recording,
         crate::favorites::list_favorites,
         crate::favorites::replace_favorites,
         crate::favorites::add_favorite,

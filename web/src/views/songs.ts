@@ -1211,11 +1211,11 @@ export async function songEditor(ctx: AppContext, [songId]: string[]): Promise<C
   };
 }
 
-/** The song's recordings through this session; none for a visitor without one. */
+/** The song's recordings through this session; a visitor without one hears the public library's. */
 function songRecordings(ctx: LibraryContext): Recordings {
   return {
     canEdit: ctx.canEdit,
-    list: async (songId) => (ctx.session ? ctx.api.songRecordings(songId) : []),
+    list: (songId) => ctx.api.songRecordings(songId),
     add: (songId, audio, durationMs) => ctx.api.addRecording(songId, audio, durationMs),
     link: (songId, recordingId) => ctx.api.recordingLink(songId, recordingId),
     remove: (songId, recordingId) => ctx.api.deleteRecording(songId, recordingId),

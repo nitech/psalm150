@@ -3119,6 +3119,8 @@ async fn openapi_describes_every_operation(pool: PgPool) {
         "GET /api/v1/public/songs",
         "GET /api/v1/public/songs/keys",
         "GET /api/v1/public/songs/{song_id}",
+        "GET /api/v1/public/songs/{song_id}/recordings",
+        "GET /api/v1/public/songs/{song_id}/recordings/{recording_id}/audio",
         "GET /api/v1/public/rooms/{room_name}",
         "GET /api/v1/public/rooms/{room_name}/events",
         "GET /api/v1/public/sets/{share_key}",
@@ -4395,4 +4397,118 @@ async fn desktop_revisions_name_their_person(pool: PgPool) {
     .await;
     assert_eq!(history.1[0]["created_by_name"], "Test Owner · Sanctuary PC");
     assert_eq!(history.1[1]["created_by_name"], "Test Owner");
+}
+
+/// When the church's library is public, anyone lists and plays its songs'
+/// recordings, without who recorded them; recording and removing still need
+/// a leader.
+#[sqlx::test(migrations = "./migrations")]
+async fn public_library_recordings(pool: PgPool) {
+    let app = test_app(pool.clone());
+    let (owner, _desktop) = owner_and_desktop(&app).await;
+    let (song_id, _) = create_song(&app, &owner, "Amazing Grace").await;
+    let recordings = format!("/api/v1/songs/{song_id}/recordings");
+    let public = format!("/api/v1/public/songs/{song_id}/recordings");
+    let audio = vec![26u8, 69, 223, 163, 1, 2, 3, 4];
+    let saved = send_bytes(
+        &app,
+        "POST",
+        &format!("{recordings}?title=Piano%20intro"),
+        Some(&owner),
+        "audio/webm;codecs=opus",
+        audio.clone(),
+    )
+    .await;
+    assert_eq!(saved.0, StatusCode::CREATED);
+    let saved: Value = serde_json::from_slice(&saved.2).expect("json");
+    let recording_id = saved["id"].as_str().expect("id").to_string();
+    let public_audio = format!("{public}/{recording_id}/audio");
+
+    // A private library shows nothing.
+    let hidden = send(&app, "GET", &public, None, None).await;
+    assert_eq!(hidden.0, StatusCode::NOT_FOUND);
+    let hidden = send(&app, "GET", &public_audio, None, None).await;
+    assert_eq!(hidden.0, StatusCode::NOT_FOUND);
+
+    let opened = send(
+        &app,
+        "PUT",
+        "/api/v1/church",
+        Some(&owner),
+        Some(json!({ "public_library": true })),
+    )
+    .await;
+    assert_eq!(opened.0, StatusCode::OK);
+
+    let listed = send(&app, "GET", &public, None, None).await;
+    assert_eq!(listed.0, StatusCode::OK);
+    assert_eq!(listed.1[0]["id"], recording_id.as_str());
+    assert_eq!(listed.1[0]["title"], "Piano intro");
+    assert_eq!(listed.1[0]["created_by_name"], Value::Null);
+    let played = send_bytes(&app, "GET", &public_audio, None, "audio/webm", Vec::new()).await;
+    assert_eq!(played.0, StatusCode::OK);
+    assert_eq!(played.1, "audio/webm;codecs=opus");
+    assert_eq!(played.2, audio);
+    let part = app
+        .clone()
+        .oneshot(
+            Request::get(&public_audio)
+                .header(header::RANGE, "bytes=2-4")
+                .body(Body::empty())
+                .expect("request"),
+        )
+        .await
+        .expect("response");
+    let part = read_bytes(part).await;
+    assert_eq!(part.0, StatusCode::PARTIAL_CONTENT);
+    assert_eq!(part.2, audio[2..=4]);
+
+    // A recording of another song is not played through this one.
+    let (other_song, _) = create_song(&app, &owner, "Be Thou My Vision").await;
+    let mismatched = send(
+        &app,
+        "GET",
+        &format!("/api/v1/public/songs/{other_song}/recordings/{recording_id}/audio"),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(mismatched.0, StatusCode::NOT_FOUND);
+
+    // Recording and removing still need a leader.
+    let refused = send_bytes(&app, "POST", &recordings, None, "audio/webm", audio.clone()).await;
+    assert_eq!(refused.0, StatusCode::UNAUTHORIZED);
+    let refused = send(
+        &app,
+        "DELETE",
+        &format!("{recordings}/{recording_id}"),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(refused.0, StatusCode::UNAUTHORIZED);
+    let refused = send(
+        &app,
+        "POST",
+        &format!("{recordings}/{recording_id}/link"),
+        None,
+        None,
+    )
+    .await;
+    assert_eq!(refused.0, StatusCode::UNAUTHORIZED);
+
+    // Closing the library closes its recordings.
+    let closed = send(
+        &app,
+        "PUT",
+        "/api/v1/church",
+        Some(&owner),
+        Some(json!({ "public_library": false })),
+    )
+    .await;
+    assert_eq!(closed.0, StatusCode::OK);
+    let gone = send(&app, "GET", &public, None, None).await;
+    assert_eq!(gone.0, StatusCode::NOT_FOUND);
+    let gone = send(&app, "GET", &public_audio, None, None).await;
+    assert_eq!(gone.0, StatusCode::NOT_FOUND);
 }

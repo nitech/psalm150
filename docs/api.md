@@ -95,6 +95,8 @@ unavailable after successful initialization. Passwords are hashed with Argon2.
 | `GET` | `/api/v1/public/songs?q=&limit=&offset=&sort=&direction=&key=&key_mode=` | Search public libraries without signing in (same paging and key filter as `/songs`) |
 | `GET` | `/api/v1/public/songs/keys` | The keys the public libraries' songs are in, with counts |
 | `GET` | `/api/v1/public/songs/{id}` | Read a song in a public library without signing in |
+| `GET` | `/api/v1/public/songs/{id}/recordings` | A public library song's recordings, without who made them |
+| `GET` | `/api/v1/public/songs/{id}/recordings/{recording_id}/audio` | Play one of them without signing in (answers `Range`) |
 | `GET` | `/api/v1/public/rooms/{room_name}` | What a desktop's room shows now, without signing in |
 | `GET` | `/api/v1/public/rooms/{room_name}/events` | The same as server-sent events, whenever it changes |
 | `GET` | `/api/v1/setup` | Determine whether first-run setup is available |

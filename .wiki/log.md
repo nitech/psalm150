@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-05
+* **Visitors play a public library's recordings**: a song opened without signing in from a public library shows its recording pills and player like a signed-in reader's. New public routes `GET /public/songs/{id}/recordings` (as the church's list, but `created_by_name` always `null`) and `GET /public/songs/{id}/recordings/{recording_id}/audio` (streamed, `Range`, checked against `public_library` on every request, 10-minute cache). The web client's `songRecordings` and `recordingLink` use them when signed out. Recording, removing and play links still need a token. Tested (`public_library_recordings`). Pages touched: api-contract, web-client.
+
 ## 2026-12-01
 * **Delete a song on the web**: leaders and owners have **Delete song** at the end of a song's ⋮ (the shared `songBarActions` `delete` the desktop already had). It asks for confirmation, sends `DELETE /songs/{id}?base_revision_id=` (a song saved since is not deleted: 409), and returns to the song list. Restoring is still API only. Pages touched: web-client, gaps.
 

@@ -582,9 +582,9 @@ export class SongServerApi {
     });
   }
 
-  /** A song's recordings, oldest first. */
+  /** A song's recordings, oldest first. Signed out, those of a public library's song. */
   songRecordings(songId: string): Promise<SongRecording[]> {
-    return this.request(`/songs/${songId}/recordings`);
+    return this.request(`${this.songsRoot()}/${songId}/recordings`);
   }
 
   /** Leaders and owners: `audio` as recorded, with its own type. */
@@ -602,8 +602,17 @@ export class SongServerApi {
     return response.json() as Promise<SongRecording>;
   }
 
-  /** A URL an `<audio>` element plays without the token, streamed, for six hours. */
-  recordingLink(songId: string, recordingId: string): Promise<RecordingLink> {
+  /**
+   * A URL an `<audio>` element plays without the token, streamed, for six
+   * hours. Signed out, the public library's own audio URL, which needs no link.
+   */
+  async recordingLink(songId: string, recordingId: string): Promise<RecordingLink> {
+    if (!this.token()) {
+      return {
+        url: `${API_ROOT}/public/songs/${songId}/recordings/${recordingId}/audio`,
+        expires_at: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
+      };
+    }
     return this.request(`/songs/${songId}/recordings/${recordingId}/link`, { method: "POST" });
   }
 
