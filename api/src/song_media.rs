@@ -4,8 +4,7 @@
 //! Anyone signed in to the church (desktops too) lists and plays them;
 //! leaders and owners record and remove them. When the church opened its
 //! library to everyone (`public_library`), anyone lists and plays its songs'
-//! recordings without a token (`/public/songs/{song_id}/recordings`), without
-//! the names of who recorded them. A recording is the audio as
+//! recordings without a token (`/public/songs/{song_id}/recordings`). A recording is the audio as
 //! the browser made it, kept as a file under the media directory
 //! (`PSA150_MEDIA_DIR`) with its details in PostgreSQL.
 //!
@@ -215,12 +214,12 @@ pub async fn list_recordings(
     let auth = authenticate(&headers, &state).await?;
     ensure_song(&state.pool, auth.church_id, song_id).await?;
     Ok(Json(
-        read_recordings(&state.pool, auth.church_id, song_id, true).await?,
+        read_recordings(&state.pool, auth.church_id, song_id).await?,
     ))
 }
 
 /// Anyone: the recordings of a song in a public library, oldest first,
-/// without their audio or who recorded them.
+/// without their audio.
 #[utoipa::path(
     get,
     path = "/api/v1/public/songs/{song_id}/recordings",
@@ -233,7 +232,7 @@ pub async fn list_public_recordings(
 ) -> Result<Json<Vec<SongRecording>>, AppError> {
     let church_id = public_song_church(&state.pool, song_id).await?;
     Ok(Json(
-        read_recordings(&state.pool, church_id, song_id, false).await?,
+        read_recordings(&state.pool, church_id, song_id).await?,
     ))
 }
 
@@ -266,17 +265,15 @@ pub async fn play_public_recording(
     .await
 }
 
-/// A song's recordings, oldest first; `with_names` says who recorded them.
+/// A song's recordings, oldest first, with who recorded them.
 async fn read_recordings(
     pool: &PgPool,
     church_id: Uuid,
     song_id: Uuid,
-    with_names: bool,
 ) -> Result<Vec<SongRecording>, AppError> {
     Ok(sqlx::query_as::<_, SongRecording>(
         "SELECT r.id, r.song_id, r.title, r.content_type, r.duration_ms, r.byte_size,
-                CASE WHEN $3 THEN COALESCE(u.display_name, d.name) END AS created_by_name,
-                r.created_at
+                COALESCE(u.display_name, d.name) AS created_by_name, r.created_at
          FROM song_recordings r
          LEFT JOIN users u ON u.id = r.created_by
          LEFT JOIN device_tokens d ON d.id = r.created_by_device
@@ -285,7 +282,6 @@ async fn read_recordings(
     )
     .bind(song_id)
     .bind(church_id)
-    .bind(with_names)
     .fetch_all(pool)
     .await?)
 }
