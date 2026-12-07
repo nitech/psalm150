@@ -943,5 +943,12 @@
   "The chords move with the key.": "Soinnut siirtyvät sävellajin mukana.",
   "Search the set and all songs": "Hae setistä ja kaikista lauluista",
   "In this set": "Tässä setissä",
-  "All songs": "Kaikki laulut"
+  "All songs": "Kaikki laulut",
+  "Edit before adding": "Muokkaa ennen lisäämistä",
+  "Add to library": "Lisää kirjastoon",
+  "This search is over": "Tämä haku on päättynyt",
+  "Search again to see the songs found online.": "Hae uudelleen nähdäksesi verkosta löytyneet laulut.",
+  "Found on <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>": "Löytyi sivustolta <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>",
+  "Not in the library. Look it over, then add it if you want it.": "Ei kirjastossa. Katso se läpi ja lisää se, jos haluat.",
+  "Added {title} to the library.": "{title} lisättiin kirjastoon."
 }

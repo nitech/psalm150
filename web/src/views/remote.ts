@@ -7,6 +7,7 @@ import { groupSets } from "../current-set.ts";
 import { errorMessage, escapeHtml, relativeDateInline, searchClear, setFormBusy, showFormError, showToast, today, writePreference } from "../ui.ts";
 import { closeSheet, openSheet } from "../../../shared/songs/sheet.ts";
 import { t, tn } from "../../../shared/songs/i18n.ts";
+import { mountOnlineSearch } from "./online-song.ts";
 
 /**
  * Loads the church's desktops, then keeps `render` up to date as the server
@@ -242,9 +243,13 @@ async function pickFromSet(ctx: AppContext, send: Send): Promise<void> {
 function pickSong(ctx: AppContext, send: Send): void {
   const sheet = openSheet(`<h2>${t("Project a song")}</h2>
     <div class="search-field">${icon("search")}<input type="search" id="remote-search" placeholder="${t("Title, number or a line")}" aria-label="${t("Search songs")}" autocomplete="off" enterkeyhint="search" />${searchClear}</div>
-    <div class="list" id="remote-results"></div>`);
+    <div class="list" id="remote-results"></div>
+    <div class="online-box" id="remote-online" hidden></div>`);
   const input = sheet.querySelector<HTMLInputElement>("#remote-search")!;
   const results = sheet.querySelector<HTMLElement>("#remote-results")!;
+  // A song found online opens on its own page, to look at and add first.
+  const online = mountOnlineSearch(ctx, sheet.querySelector<HTMLElement>("#remote-online")!, () => closeSheet(sheet));
+  sheet.addEventListener("close", () => online.destroy());
   let timer = 0;
   const load = async () => {
     try {
@@ -253,6 +258,7 @@ function pickSong(ctx: AppContext, send: Send): void {
         <span class="row-lead">${escapeHtml(song.song_number ?? "")}</span>
         <span class="row-main"><strong>${escapeHtml(song.title)}</strong></span>${icon("play")}
       </button>`).join("") || `<p class="muted pad">${t("No songs found.")}</p>`;
+      online.update(input.value.trim(), songs.length);
     } catch (error) {
       results.innerHTML = `<p class="form-message pad">${escapeHtml(errorMessage(error))}</p>`;
     }
@@ -260,6 +266,11 @@ function pickSong(ctx: AppContext, send: Send): void {
   input.addEventListener("input", () => {
     window.clearTimeout(timer);
     timer = window.setTimeout(load, 250);
+  });
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !online.offersOnEnter()) return;
+    event.preventDefault();
+    online.search();
   });
   results.addEventListener("click", (event) => {
     const row = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-song]");

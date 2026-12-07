@@ -387,6 +387,11 @@ body.bar-away .app-bar.autohide:focus-within { transform: none; }
 @keyframes online-spin { to { transform: rotate(360deg); } }
 #song-results .list-heading { margin: 0; padding: var(--psa-space-3) var(--psa-space-4) var(--psa-space-2); }
 .online-source { margin: 0 0 var(--psa-space-3); color: var(--psa-text-secondary); }
+.online-note { margin: 0 0 var(--psa-space-4); font-size: 14px; }
+.online-box { margin: var(--psa-space-2) 0 var(--psa-space-4); }
+.online-box[hidden] { display: none; }
+.online-box .list-heading { margin: 0; padding: var(--psa-space-3) var(--psa-space-4) var(--psa-space-2); }
+.online-box .online-offer { margin: var(--psa-space-3) 0 0; }
 
 /* ── Sets ───────────────────────────────────────────────────────────────── */
 

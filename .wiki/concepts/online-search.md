@@ -25,7 +25,10 @@ sources:
     title: GET /songs/online, memory and turns
   - id: songs-view
     resource: /web/src/views/songs.ts
-    title: The offer, the search and the editor draft
+    title: The offer and the search on Songs
+  - id: online-song
+    resource: /web/src/views/online-song.ts
+    title: A found song's page, Add to library, the offer in other searches
 generated: { by: agent, at: 2026-11-03T08:30:00Z }
 ---
 
@@ -131,10 +134,26 @@ filter is on and the person can edit: "No songs match "…"" with **Search
 online** (or Enter in the field). While it runs: a spinner and **Cancel**
 (aborts the request). Then **Found online** lists title and artist · site,
 or "Nothing found online" with a hint; a failure shows a toast and keeps the
-offer. Typing again drops it all. Picking a result opens the **New song**
-editor filled with its ChordPro ("Add song"), with a "Found on <site>" link;
-saving adds it to the library like any new song. Viewers get the plain "No
-songs found".
+offer. Typing again drops it all. When the library does find songs, a
+**Search online for "…"** button under the list offers the same. Viewers get
+the plain "No songs found".
+
+The other song searches offer it too, under their own results
+(`mountOnlineSearch` in `views/online-song.ts`): a set's search, the set's
+**Add songs** sheet (not on a shared set's link, whose visitors cannot look
+online) and the remote's **Project a song** sheet. Each shows a **Search
+online for "…"** button once the query has 3 characters; Enter asks for it
+when the library found nothing.
+
+**Looking is not adding.** A result is a link to the song's own page,
+`#/songs/online/N` (beside the list on wide screens): the song as it reads,
+with "Found on <site>". Nothing is saved. Its bar has **Add to library**
+(primary: `POST /songs` with the ChordPro as found, then the new song opens)
+and **Edit before adding** (the New song editor, "Add song"). The results are
+kept for the tab (`sessionStorage`), so Back to the list or a reload shows
+them again for the same query. The editor keeps an online song as a draft
+only once it is changed, so looking at songs never leaves a new-song draft
+behind (which earlier made the next result ask "Replace it with this one?").
 
 ## Related
 

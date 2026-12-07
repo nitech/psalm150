@@ -943,5 +943,12 @@
   "The chords move with the key.": "Akkorderne flyttes med tonearten.",
   "Search the set and all songs": "Søg i sætlisten og alle sange",
   "In this set": "I sætlisten",
-  "All songs": "Alle sange"
+  "All songs": "Alle sange",
+  "Edit before adding": "Rediger før du tilføjer",
+  "Add to library": "Tilføj til biblioteket",
+  "This search is over": "Denne søgning er slut",
+  "Search again to see the songs found online.": "Søg igen for at se sangene på nettet.",
+  "Found on <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>": "Fundet på <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>",
+  "Not in the library. Look it over, then add it if you want it.": "Ikke i biblioteket. Se den igennem, og tilføj den, hvis du vil have den.",
+  "Added {title} to the library.": "Tilføjede {title} til biblioteket."
 }

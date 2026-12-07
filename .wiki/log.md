@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-07
+* **Online songs are looked at first, and found from every song search**: tapping a song found online opens its page (`#/songs/online/N`, `views/online-song.ts`) to read; nothing is saved until **Add to library** or **Edit before adding** there. The editor no longer makes a draft of an unchanged online song, so the next result stops asking to replace "a new song you did not add". A set's search, Add songs and the remote's Project a song offer **Search online** like Songs does. Pages touched: online-search, web-client.
+
 ## 2026-12-05
 * **Visitors see who recorded**: `GET /public/songs/{id}/recordings` names who made each recording (`created_by_name`), as the church's own list does, so visitors see the maker instead of "Someone". Pages touched: api-contract, web-client.
 * **Visitors play a public library's recordings**: a song opened without signing in from a public library shows its recording pills and player like a signed-in reader's. New public routes `GET /public/songs/{id}/recordings` (as the church's list, but `created_by_name` always `null`) and `GET /public/songs/{id}/recordings/{recording_id}/audio` (streamed, `Range`, checked against `public_library` on every request, 10-minute cache). The web client's `songRecordings` and `recordingLink` use them when signed out. Recording, removing and play links still need a token. Tested (`public_library_recordings`). Pages touched: api-contract, web-client.

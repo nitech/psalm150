@@ -966,5 +966,12 @@
   "The chords move with the key.": "Les accords suivent la tonalité.",
   "Search the set and all songs": "Rechercher dans la setlist et tous les chants",
   "In this set": "Dans cette setlist",
-  "All songs": "Tous les chants"
+  "All songs": "Tous les chants",
+  "Edit before adding": "Modifier avant d’ajouter",
+  "Add to library": "Ajouter à la bibliothèque",
+  "This search is over": "Cette recherche est terminée",
+  "Search again to see the songs found online.": "Cherchez à nouveau pour voir les chants trouvés en ligne.",
+  "Found on <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>": "Trouvé sur <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>",
+  "Not in the library. Look it over, then add it if you want it.": "Pas dans la bibliothèque. Parcourez-le, puis ajoutez-le si vous le voulez.",
+  "Added {title} to the library.": "{title} ajouté à la bibliothèque."
 }

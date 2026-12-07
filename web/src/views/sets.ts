@@ -31,6 +31,7 @@ import { bindSwipeDelete, swipeRow } from "../swipe-delete.ts";
 import { transposeChord } from "../../../shared/songs/chordpro.ts";
 import { barActions, bindBarActions } from "../bar-menu.ts";
 import { songPage } from "./songs.ts";
+import { mountOnlineSearch } from "./online-song.ts";
 import { locale, t, tn } from "../../../shared/songs/i18n.ts";
 
 function setRow(set: SetSummary, currentId?: string): string {
@@ -413,6 +414,7 @@ export async function setEditor(ctx: AppContext, [setId]: string[]): Promise<Cle
       </label>
     </div>
     <div id="set-search-results" hidden></div>
+    <div id="set-search-online" class="online-box" hidden></div>
     <ol class="list editable flat-list set-songs" id="draft-items" aria-label="${t("Songs")}" data-song-list></ol>
     <p class="form-message" role="status"></p>
   </form>`;
@@ -532,7 +534,7 @@ export async function setEditor(ctx: AppContext, [setId]: string[]): Promise<Cle
     renderItems();
     save();
   };
-  ctx.main.querySelector("#add-songs")?.addEventListener("click", () => openSongPicker((search) => ctx.api.listSongs(search), inDraft, addSong));
+  ctx.main.querySelector("#add-songs")?.addEventListener("click", () => openSongPicker((search) => ctx.api.listSongs(search), inDraft, addSong, ctx));
 
   // ── Saving as you go ──
   let timer = 0;
@@ -654,6 +656,8 @@ export async function setEditor(ctx: AppContext, [setId]: string[]): Promise<Cle
   // ── Searching: the set's own songs, then every song in the song book ──
   const searchInput = ctx.main.querySelector<HTMLInputElement>("#set-search")!;
   const searchResults = form.querySelector<HTMLElement>("#set-search-results")!;
+  // The song book has no match, or not the one wanted: look online too.
+  const online = mountOnlineSearch(ctx, form.querySelector<HTMLElement>("#set-search-online")!);
   const appBar = ctx.main.querySelector<HTMLElement>(".app-bar")!;
   let searchTimer = 0;
   let searchRequest = 0;
@@ -681,6 +685,7 @@ export async function setEditor(ctx: AppContext, [setId]: string[]): Promise<Cle
     searchResults.hidden = !query;
     if (!query) {
       searchResults.innerHTML = "";
+      online.update("", 1);
       return;
     }
     const folded = query.toLocaleLowerCase();
@@ -712,6 +717,7 @@ export async function setEditor(ctx: AppContext, [setId]: string[]): Promise<Cle
         ? songList(songs.map((song) => songRow(song, `#/songs/${song.id}`, add(song))).join(""), numbered, setRows ? "search-all" : "")
         : "", numbered);
       searchSongs = songs;
+      online.update(query, songs.length + inSet.length);
     } catch (error) {
       if (mine === searchRequest) draw(`<p class="form-message">${escapeHtml(errorMessage(error))}</p>`);
     }
@@ -744,6 +750,7 @@ export async function setEditor(ctx: AppContext, [setId]: string[]): Promise<Cle
       event.preventDefault();
       closeSearch();
     } else if (event.key === "Enter") {
+      if (online.offersOnEnter()) online.search();
       searchInput.blur();
     }
   });
@@ -819,6 +826,7 @@ export async function setEditor(ctx: AppContext, [setId]: string[]): Promise<Cle
     unbindBar();
     unbindCurrent?.();
     unbindSwipe();
+    online.destroy();
   };
 }
 
@@ -1011,13 +1019,18 @@ export function openSongPicker(
   search: (query: string) => Promise<SongSummary[]>,
   inDraft: (songId: string) => number,
   onPick: (song: { id: string; title: string; song_number: string | null; song_key: string | null }) => void,
+  /** A leader's own library: songs can be looked for online too. */
+  ctx?: AppContext,
 ): void {
   const sheet = openSheet(`<h2>${t("Add songs")}</h2>
     <div class="search-field">${icon("search")}<input type="search" id="picker-search" placeholder="${t("Title, number or a line")}" aria-label="${t("Search songs")}" autocomplete="off" enterkeyhint="search" />${searchClear}</div>
     <div class="list flat-list" id="picker-results"></div>
+    <div class="online-box" id="picker-online" hidden></div>
     <button class="button primary wide" id="picker-done">${t("Done")}</button>`);
   const input = sheet.querySelector<HTMLInputElement>("#picker-search")!;
   const results = sheet.querySelector<HTMLElement>("#picker-results")!;
+  // Opening a song found online leaves the sheet for its page.
+  const online = ctx ? mountOnlineSearch(ctx, sheet.querySelector<HTMLElement>("#picker-online")!, () => closeSheet(sheet)) : null;
   let timer = 0;
   let request = 0;
   const load = async () => {
@@ -1032,6 +1045,7 @@ export function openSongPicker(
         <span class="row-main"><strong>${escapeHtml(song.title)}</strong><small>${added ? t("Already in this set · tap to add again") : escapeHtml(song.authors || "")}</small></span>${icon(added ? "check" : "plus")}
       </button>`;
       }).join("") || `<p class="muted pad">${t("No songs found.")}</p>`;
+      online?.update(input.value.trim(), songs.length);
     } catch (error) {
       results.innerHTML = `<p class="form-message pad">${escapeHtml(errorMessage(error))}</p>`;
     }
@@ -1040,6 +1054,12 @@ export function openSongPicker(
     window.clearTimeout(timer);
     timer = window.setTimeout(load, 250);
   });
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || !online?.offersOnEnter()) return;
+    event.preventDefault();
+    online.search();
+  });
+  sheet.addEventListener("close", () => online?.destroy());
   results.addEventListener("click", (event) => {
     const row = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-song]");
     if (!row) return;

@@ -943,5 +943,12 @@
   "The chords move with the key.": "De akkoorden gaan mee met de toonsoort.",
   "Search the set and all songs": "Zoek in de setlist en alle liederen",
   "In this set": "In deze setlist",
-  "All songs": "Alle liederen"
+  "All songs": "Alle liederen",
+  "Edit before adding": "Bewerken voor toevoegen",
+  "Add to library": "Toevoegen aan bibliotheek",
+  "This search is over": "Deze zoekopdracht is voorbij",
+  "Search again to see the songs found online.": "Zoek opnieuw om de online gevonden liederen te zien.",
+  "Found on <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>": "Gevonden op <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>",
+  "Not in the library. Look it over, then add it if you want it.": "Niet in de bibliotheek. Bekijk het en voeg het toe als je het wilt.",
+  "Added {title} to the library.": "{title} toegevoegd aan de bibliotheek."
 }

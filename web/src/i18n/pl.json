@@ -989,5 +989,12 @@
   "The chords move with the key.": "Akordy przesuwają się razem z tonacją.",
   "Search the set and all songs": "Szukaj w setliście i we wszystkich pieśniach",
   "In this set": "W tej setliście",
-  "All songs": "Wszystkie pieśni"
+  "All songs": "Wszystkie pieśni",
+  "Edit before adding": "Edytuj przed dodaniem",
+  "Add to library": "Dodaj do biblioteki",
+  "This search is over": "To wyszukiwanie się skończyło",
+  "Search again to see the songs found online.": "Wyszukaj ponownie, aby zobaczyć pieśni znalezione w sieci.",
+  "Found on <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>": "Znaleziono na <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>",
+  "Not in the library. Look it over, then add it if you want it.": "Nie ma w bibliotece. Przejrzyj ją i dodaj, jeśli chcesz.",
+  "Added {title} to the library.": "Dodano {title} do biblioteki."
 }

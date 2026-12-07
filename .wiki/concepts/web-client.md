@@ -295,9 +295,10 @@ are not affected.
   (no key filter, and the person can edit), the list says "No songs match
   "…"" and offers **Search online** (or Enter in the field); it never
   searches by itself. A spinner with **Cancel** while it runs, then **Found
-  online** (title, artist · site); picking one opens the **New song** editor
-  filled with it ("Add song", with a "Found on <site>" link) to check and
-  save. `GET /songs/online` ([online search](online-search.md)).
+  online** (title, artist · site); picking one opens its page to read
+  (`#/songs/online/N`), where **Add to library** or **Edit before adding**
+  puts it in the library. Set searches and the remote's Project a song offer
+  it too. `GET /songs/online` ([online search](online-search.md)).
 - **Key filter**: **Filter** at the right of the sort header opens a sheet
   (a bottom sheet on phones, a dialog on wide screens): All / Major / Minor
   and the twelve tonics, several at once, each with its song count from

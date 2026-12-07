@@ -31,6 +31,7 @@ import { joinPath, renderJoin, renderRoomFromPath } from "./views/room.ts";
 import { setEditor, setList, setPage, setPlay } from "./views/sets.ts";
 import { renderSharedSet, sharedSetPath } from "./views/shared-set.ts";
 import { songDetail, songEditor, songList } from "./views/songs.ts";
+import { onlineSong } from "./views/online-song.ts";
 import { findChords } from "./views/find-chords.ts";
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
@@ -358,6 +359,7 @@ type Tab = "songs" | "sets" | "remote" | "settings";
 const ROUTES: Route[] = [
   { pattern: /^\/songs$/, view: songList, tab: "songs", visitors: true },
   { pattern: /^\/songs\/new$/, view: (ctx) => songEditor(ctx, []), tab: "songs" },
+  { pattern: /^\/songs\/online\/(\d+)$/, view: onlineSong, tab: "songs" },
   { pattern: /^\/songs\/([0-9a-f-]{36})$/, view: songDetail, tab: "songs", visitors: true },
   { pattern: /^\/songs\/([0-9a-f-]{36})\/edit$/, view: songEditor, tab: "songs" },
   { pattern: /^\/songs\/([0-9a-f-]{36})\/chords$/, view: findChords, tab: "songs" },
@@ -504,8 +506,8 @@ function renderShell(): void {
  * the song chosen beside it. Narrower, the list and a song are each a screen.
  */
 const SPLIT = matchMedia("(min-width: 1100px)");
-/** The routes shown beside the list: the list itself and a song. */
-const SPLIT_PATH = /^\/songs(?:\/[0-9a-f-]{36})?$/;
+/** The routes shown beside the list: the list itself, a song and a song found online. */
+const SPLIT_PATH = /^\/songs(?:\/[0-9a-f-]{36}|\/online\/\d+)?$/;
 /** The song list in the pane, while it is there (its view's cleanup). */
 let browse: { cleanup: Cleanup | void; observer: MutationObserver } | null = null;
 

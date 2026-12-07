@@ -27,6 +27,7 @@ import {
   songText,
   stepTranspose,
 } from "../song-render.ts";
+import { foundBefore, keepFound, onlineRows, ONLINE_MIN_CHARS, takeOnlineDraft } from "./online-song.ts";
 import type { KeyMode, OnlineSong, SongDetail, SongKeyCount, SongSort, SongSummary, SortDirection } from "../types.ts";
 import { copyText, errorMessage, escapeHtml, readPreference, relativeDateInline, searchClear, serviceDate, setFormBusy, showFormError, showToast, today, writePreference } from "../ui.ts";
 
@@ -52,11 +53,6 @@ let shownList: {
 /** Songs per request; the list asks for the next page as you reach the end. */
 const PAGE_SIZE = 100;
 
-/** Searches at least this long may look online when the library has nothing. */
-const ONLINE_MIN_CHARS = 3;
-
-/** A song found online, waiting in the New song editor to be checked and saved. */
-let onlineDraft: OnlineSong | null = null;
 
 /** A song as the add buttons need it. */
 interface SongRef {
@@ -200,7 +196,8 @@ export async function songList(ctx: LibraryContext): Promise<Cleanup> {
       const html = songs.map(row).join("");
       if (append) results.insertAdjacentHTML("beforeend", html);
       else if (!songs.length && offersOnline()) {
-        online = { query: lastSearch, songs: null, abort: null };
+        // Back from a song found online: what the search found is still there.
+        online = { query: lastSearch, songs: foundBefore(lastSearch), abort: null };
         renderOnline();
       } else {
         const filtered = filterActive(filter);
@@ -268,11 +265,7 @@ export async function songList(ctx: LibraryContext): Promise<Cleanup> {
       return;
     }
     if (online.songs?.length) {
-      results.innerHTML = `<li class="list-heading">${t("Found online")}</li>${online.songs
-        .map((song, index) => `<li><button type="button" class="list-row" data-online-song="${index}">
-          <span class="row-main"><strong>${escapeHtml(song.title)}</strong><small>${escapeHtml([song.artist, song.source_name].filter(Boolean).join(" · "))}</small></span>${icon("next")}
-        </button></li>`)
-        .join("")}`;
+      results.innerHTML = `<li class="list-heading">${t("Found online")}</li>${onlineRows(online.songs)}`;
       return;
     }
     if (online.songs) {
@@ -298,6 +291,7 @@ export async function songList(ctx: LibraryContext): Promise<Cleanup> {
       const songs = await ctx.api.searchOnline(mine.query, abort.signal);
       if (online !== mine || abort.signal.aborted) return;
       mine.songs = songs;
+      keepFound(mine.query, songs);
       announce(songs.length ? tn(songs.length, "Found {n} online", "Found {n} online") : t("Nothing found online"));
     } catch (error) {
       if (online !== mine || abort.signal.aborted) return;
@@ -367,12 +361,6 @@ export async function songList(ctx: LibraryContext): Promise<Cleanup> {
       online.abort = null;
       renderOnline();
       results.querySelector<HTMLButtonElement>("[data-online='search']")?.focus();
-    }
-    const found = target.closest<HTMLButtonElement>("[data-online-song]");
-    const song = found ? online?.songs?.[Number(found.dataset.onlineSong)] : undefined;
-    if (song) {
-      onlineDraft = song;
-      ctx.navigate("#/songs/new");
     }
   });
   ctx.main.querySelector("#more-songs")?.addEventListener("click", () => void load(true));
@@ -1094,9 +1082,8 @@ export async function songEditor(ctx: AppContext, [songId]: string[]): Promise<C
     return;
   }
   const back = song ? `#/songs/${song.id}` : "#/songs";
-  // A song picked from an online search opens here once, to check and save.
-  const found = song ? null : onlineDraft;
-  onlineDraft = null;
+  // A song found online opens here once ("Edit before adding"), to check and save.
+  const found = song ? null : takeOnlineDraft();
   // Your unsaved changes from before (song.id null: the new song you started).
   const draftKey = song?.id ?? null;
   let draft = await ctx.api.getDraft(draftKey).catch(() => null);
@@ -1140,8 +1127,8 @@ export async function songEditor(ctx: AppContext, [songId]: string[]): Promise<C
    * page away). Saving or discarding ends it.
    */
   let kept = editor.source();
-  // A song found online is a change from the start: kept at once.
-  if (online) kept = "";
+  // A song found online becomes your draft only once you change it, so
+  // looking at songs online never leaves a new song behind.
   let done = false;
   const keep = (closing = false) => {
     if (done) return;

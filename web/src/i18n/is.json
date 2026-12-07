@@ -943,5 +943,12 @@
   "The chords move with the key.": "Hljómarnir flytjast með tóntegundinni.",
   "Search the set and all songs": "Leita á listanum og í öllum lögum",
   "In this set": "Á listanum",
-  "All songs": "Öll lög"
+  "All songs": "Öll lög",
+  "Edit before adding": "Breyta áður en bætt er við",
+  "Add to library": "Bæta í safnið",
+  "This search is over": "Þessari leit er lokið",
+  "Search again to see the songs found online.": "Leitaðu aftur til að sjá lögin sem fundust á netinu.",
+  "Found on <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>": "Fannst á <a href=\"{url}\" target=\"_blank\" rel=\"noopener noreferrer\">{source}</a>",
+  "Not in the library. Look it over, then add it if you want it.": "Ekki í safninu. Skoðaðu það og bættu því við ef þú vilt.",
+  "Added {title} to the library.": "{title} bætt í safnið."
 }
