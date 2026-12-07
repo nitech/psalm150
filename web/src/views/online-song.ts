@@ -95,10 +95,11 @@ export async function onlineSong(ctx: AppContext, [indexParam]: string[]): Promi
       <button type="button" class="button primary small" data-online-add>${icon("plus")}<span>${t("Add to library")}</span></button>`
     : "";
   const meta = [song.artist].filter(Boolean).map((part) => escapeHtml(String(part)));
-  ctx.main.innerHTML = `${pageHead({ title: song.title, subtitle: t("Found online"), back, actions })}
+  // Laid out like a song's page (beside the list on wide screens too).
+  ctx.main.innerHTML = `<div class="swipe-view online-song">${pageHead({ title: song.title, subtitle: t("Found online"), back, actions })}
   <p class="online-source">${[...meta, t('Found on <a href="{url}" target="_blank" rel="noopener noreferrer">{source}</a>', { url: escapeHtml(song.source_url), source: escapeHtml(song.source_name) })].join(" · ")}</p>
   <p class="muted online-note">${t("Not in the library. Look it over, then add it if you want it.")}</p>
-  ${renderSongBody(prepareSong(song.chordpro, 0), readReaderOptions())}`;
+  ${renderSongBody(prepareSong(song.chordpro, 0), readReaderOptions())}</div>`;
 
   const addButton = ctx.main.querySelector<HTMLButtonElement>("[data-online-add]");
   addButton?.addEventListener("click", () => void ctx.run(async () => {
