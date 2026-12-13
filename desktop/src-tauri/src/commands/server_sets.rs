@@ -156,7 +156,11 @@ pub(crate) async fn sync_sets(
     let Some((url, folder)) = with_state(state, |runtime| {
         Ok(
             match (&runtime.config.server_library, &runtime.songs_folder) {
-                (Some(server), Some(folder)) if runtime.setlists.is_some() => {
+                // Not before the startup scan: songs it fetches would be
+                // dropped from the index (server_changes.rs, connection).
+                (Some(server), Some(folder))
+                    if runtime.setlists.is_some() && runtime.library_indexed =>
+                {
                     Some((server.url.clone(), folder.clone()))
                 }
                 _ => None,

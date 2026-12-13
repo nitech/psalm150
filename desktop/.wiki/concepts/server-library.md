@@ -240,6 +240,14 @@ server's wiki: desktop sync, changes as they happen).
   compared once with `GET /songs/versions` and only the songs that differ
   are fetched or removed; then the sets sync.
 
+**At startup** the remembered offline copy is first staged from its cached
+index and then scanned and indexed again (`activate_songs_folder`). The
+change feed and the set sync wait for that scan (`library_indexed`), so the
+first comparison runs against the fresh index: a song fetched before the
+scan would have been written to disk and the manifest but dropped from the
+index by the scan, and stayed out of the song list until Synchronize. The
+comparison also fetches again any manifest song whose file is missing.
+
 Changes are applied under the set sync's lock, so the two never write the
 manifest at once. A failed fetch keeps the cursor and tries again after 5 s;
 a server without the endpoint is asked again after 5 minutes (sets keep

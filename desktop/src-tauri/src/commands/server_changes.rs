@@ -82,12 +82,17 @@ pub fn spawn_background(app: &AppHandle) {
     tauri::async_runtime::spawn(async move { changes_loop(app).await });
 }
 
-/// The server URL and offline folder while a server library is open.
+/// The server URL and offline folder while a server library is open and
+/// indexed. At startup the folder is first staged from the cached index and
+/// scanned a moment later; a song written in between would be dropped from
+/// the index by that scan, so changes wait for it.
 fn connection(state: &AppState) -> Option<(String, PathBuf)> {
     with_state(state, |runtime| {
         Ok(
             match (&runtime.config.server_library, &runtime.songs_folder) {
-                (Some(server), Some(folder)) => Some((server.url.clone(), folder.clone())),
+                (Some(server), Some(folder)) if runtime.library_indexed => {
+                    Some((server.url.clone(), folder.clone()))
+                }
                 _ => None,
             },
         )
@@ -216,7 +221,16 @@ async fn catch_up(
         }
     };
     let manifest = read_manifest(app, &context.url);
-    let (changed, removed) = differences(&manifest, &versions);
+    let (mut changed, removed) = differences(&manifest, &versions);
+    // A song the manifest lists whose file is gone is fetched again.
+    for entry in manifest.values() {
+        if !changed.contains(&entry.id)
+            && !removed.contains(&entry.id)
+            && !on_disk(context, &entry.filename)
+        {
+            changed.push(entry.id.clone());
+        }
+    }
     if changed.is_empty() && removed.is_empty() {
         return Ok(());
     }
@@ -347,7 +361,9 @@ fn store(
     song: ServerSong,
 ) -> Result<Option<(String, String)>, String> {
     let existing = manifest.values().find(|entry| entry.id == song.id);
-    if existing.is_some_and(|entry| entry.revision_id == song.revision_id) {
+    if existing.is_some_and(|entry| {
+        entry.revision_id == song.revision_id && on_disk(context, &entry.filename)
+    }) {
         return Ok(None);
     }
     let filename = match existing {
@@ -371,6 +387,10 @@ fn store(
         eprintln!("[server changes] could not index {filename}: {error}");
     }
     Ok(Some((filename, song.title)))
+}
+
+fn on_disk(context: &Context, filename: &str) -> bool {
+    crate::library::files::song_path(&context.folder, filename).is_ok_and(|path| path.is_file())
 }
 
 /// Takes a song deleted on the server out of the offline copy and the index.

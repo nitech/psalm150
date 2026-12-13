@@ -46,6 +46,10 @@ pub mod state {
         pub setlists: Option<SetlistStore>,
         pub watcher: Option<LibraryWatcher>,
         pub library_dirty: bool,
+        /// The open folder has been scanned and indexed (not only staged
+        /// from the cached index at startup). Background server syncs wait
+        /// for it, or the startup scan would drop what they write.
+        pub library_indexed: bool,
         pub read_only: bool,
         pub remote: Option<RemoteServer>,
         pub current_setlist_id: Option<String>,
@@ -68,6 +72,7 @@ pub mod state {
                 setlists: None,
                 watcher: None,
                 library_dirty: false,
+                library_indexed: false,
                 remote: None,
                 current_setlist_id: None,
                 projection: super::projection::ProjectionState::default(),

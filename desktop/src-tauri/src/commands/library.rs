@@ -51,6 +51,8 @@ pub fn stage_songs_folder(
         runtime.setlists = Some(SetlistStore::new(setlist_root));
         runtime.watcher = watcher;
         runtime.library_dirty = false;
+        // Indexed only once activate_songs_folder has scanned it.
+        runtime.library_indexed = false;
         Ok(())
     })
 }
@@ -83,6 +85,7 @@ pub fn activate_songs_folder(
         runtime.setlists = Some(SetlistStore::new(setlist_root));
         runtime.watcher = watcher;
         runtime.library_dirty = false;
+        runtime.library_indexed = true;
         runtime.projection = crate::projection::ProjectionState::default();
         runtime.active_song = None;
         runtime.projection_session_id = None;

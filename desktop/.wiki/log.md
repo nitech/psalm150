@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-13
+* **New songs arrive at startup**: a song added on the song server while the console was closed sometimes did not show after starting it, until Synchronize. The first change-feed comparison ran while the startup scan was still going: the song was written to the offline copy and the manifest, then the scan rebuilt the index without it, and later comparisons saw nothing missing. The change feed and the set sync now wait until the opened folder is scanned and indexed (`library_indexed` in the runtime state, set by `activate_songs_folder`), and the comparison also fetches manifest songs whose file is gone. Pages touched: server-library.
+
 ## 2026-11-29
 * **Larger words on the projector**: audience lines are tighter (`line-height` 1.15, `0.1em` between lines, was 1.28 and 0.35em; `split.rs` mirrors them), and the largest font is 0.14 of the screen's height (was 0.1). Whether a stanza wraps is still judged against 0.1 of the height (`WRAP_REFERENCE_SCREEN_SHARE`), so lines that stayed whole still do. Pages touched: audience-display, slide-pipeline.
 

@@ -129,6 +129,7 @@ pub fn disconnect_server_library(app: AppHandle, state: State<'_, AppState>) -> 
         runtime.setlists = None;
         runtime.watcher = None;
         runtime.library_dirty = false;
+        runtime.library_indexed = false;
         runtime.read_only = runtime.config.read_only;
         runtime.projection = crate::projection::ProjectionState::default();
         runtime.active_song = None;
