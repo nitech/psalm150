@@ -115,6 +115,11 @@ export function mountWordsEditor(flow: HTMLElement, host: WordsHost): WordsEdito
   flow.setAttribute("aria-multiline", "true");
   flow.setAttribute("aria-label", t("Song words"));
   flow.spellcheck = false;
+  // The Mac's inline predictions (grey words ahead of the caret, which the
+  // desktop app's webview shows) hold the line as unfinished text, and Enter
+  // then went to the browser's typing instead of starting a new section.
+  flow.setAttribute("writingsuggestions", "false");
+  flow.setAttribute("autocorrect", "off");
 
   const bar = document.createElement("div");
   bar.className = "ce-bar";
@@ -294,6 +299,17 @@ export function mountWordsEditor(flow: HTMLElement, host: WordsHost): WordsEdito
     change(from, to, [{ lines: [lyricLine(), lyricLine()] }]);
   }
 
+  // Enter is taken at the key, before the browser types it: webviews do not
+  // agree on what typing a line break is (a paragraph, a line break, or a
+  // "\n" typed as text, as the Mac's webview does while a prediction shows).
+  flow.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter" || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    const place = selected() ?? (last ? { from: last, to: last } : null);
+    if (!place) return;
+    event.preventDefault();
+    enter(place.from, place.to);
+  });
+
   flow.addEventListener("beforeinput", (event) => {
     const type = event.inputType;
     if (type === "historyUndo" || type === "historyRedo" || type.startsWith("format") || type === "insertFromDrop" || type === "deleteByDrag") {
@@ -308,7 +324,7 @@ export function mountWordsEditor(flow: HTMLElement, host: WordsHost): WordsEdito
       event.preventDefault();
       return;
     }
-    if (type === "insertParagraph" || type === "insertLineBreak") {
+    if (type === "insertParagraph" || type === "insertLineBreak" || (type === "insertText" && /^\r?\n$/.test(event.data ?? ""))) {
       event.preventDefault();
       enter(place.from, place.to);
       return;
@@ -704,8 +720,17 @@ export function mountWordsEditor(flow: HTMLElement, host: WordsHost): WordsEdito
     }));
   }
   flow.addEventListener("click", (event) => {
-    const note = (event.target as HTMLElement).closest<HTMLElement>(".ce-note");
-    if (note) editNote(note.dataset.note!);
+    const target = event.target as HTMLElement;
+    const note = target.closest<HTMLElement>(".ce-note");
+    if (note) return editNote(note.dataset.note!);
+    // A section's name (above its first line) opens its panel, as the bar's section button does.
+    if (!target.classList.contains("ce-stanza")) return;
+    const first = target.querySelector<HTMLElement>(".ce-l, .ce-atom");
+    if (!first || event.clientY >= first.getBoundingClientRect().top) return;
+    const line = target.querySelector<HTMLElement>(".ce-l");
+    if (line) setCaret({ line: line.dataset.line!, off: 0 });
+    if (well) closeWell();
+    openWell("section");
   });
 
   function setMode(next: EditorMode): void {

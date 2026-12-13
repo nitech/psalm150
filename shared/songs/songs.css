@@ -75,6 +75,9 @@ body:has(.ce-bar.docked) .ce { padding-bottom: var(--psa-space-6); }
 .ce-flow:focus-visible { box-shadow: none; }
 .ce-stanza + .ce-stanza, .ce-stanza + .ce-atom, .ce-flow > .ce-atom + .ce-stanza { margin-top: 1.2em; }
 .ce-stanza::before { content: attr(data-label); display: block; margin-bottom: 0.3em; color: var(--psa-text-tertiary); font-family: var(--psa-font-ui, inherit); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; line-height: 1.4; text-transform: uppercase; -webkit-user-select: none; user-select: none; }
+/* The name opens the section's panel (words-editor.ts). */
+.ce-stanza::before { cursor: pointer; }
+@media (hover: hover) { .ce-stanza:hover::before { color: var(--psa-text-secondary); } }
 .ce-l { min-height: 1.5em; }
 .ce-atom { margin: 0.2em 0; color: var(--psa-text-secondary); font-size: 15px; font-style: italic; line-height: 1.5; -webkit-user-select: none; user-select: none; }
 .ce-note { cursor: pointer; }

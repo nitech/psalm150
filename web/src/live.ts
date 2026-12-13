@@ -225,7 +225,8 @@ export function installLive(options: {
   const ensureButton = (): void => {
     const page = document.querySelector<HTMLElement>("#page");
     if (!page) return;
-    const show = visible();
+    // Not while a song is edited: its header has room only for the editor's own buttons.
+    const show = visible() && !page.querySelector(".ce-modes");
     const host = page.querySelector<HTMLElement>(".app-bar .bar-actions, .search-bar .bar-actions")
       ?? page.querySelector<HTMLElement>(".app-bar .page-actions")
       ?? page.querySelector<HTMLElement>(".search-bar");

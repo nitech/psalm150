@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-13
+* **A calmer editor header on phones**: below 900 px the song editor's header holds Back, the mode switch, the cog and Save only. The key is in the cog's details, and a section's name in the song (with a ▾ on phones) opens the section panel: type, name, note, move, duplicate, delete. That works on every screen (`words-editor.ts`). The projector button is not shown while a song is edited (`live.ts`). Pages touched: web-client.
+* **Enter starts a new section in every webview**: the shared editor takes Enter at the key instead of waiting for the browser's own line break, which webviews give in different ways (a paragraph, a line break, or a typed `\n`), and a typed `\n` counts as Enter too. The words turn off the Mac's inline predictions and autocorrect (`writingsuggestions`, `autocorrect`), which held the line as unfinished text in the desktop app. Pages touched: none (behaviour only).
+
 ## 2026-12-07
 * **Online songs are looked at first, and found from every song search**: tapping a song found online opens its page (`#/songs/online/N`, `views/online-song.ts`) to read; nothing is saved until **Add to library** or **Edit before adding** there. The editor no longer makes a draft of an unchanged online song, so the next result stops asking to replace "a new song you did not add". A set's search, Add songs and the remote's Project a song offer **Search online** like Songs does. Pages touched: online-search, web-client.
 

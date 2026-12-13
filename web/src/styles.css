@@ -682,6 +682,10 @@ body[data-route^="/sets/id/play"]:has(.play-nav) .follow-view { bottom: calc(66p
   .app-bar-row > .ce-bar.docked .ce-bar-key { flex: none; min-width: 34px; padding: 0 8px; font-size: 14px; }
   .app-bar-row > .ce-bar.docked .ce-bar-key .icon { display: none; }
   .app-bar-row > .ce-bar.docked button.ce-bar-save { flex: none; width: 44px; height: 44px; margin-left: 4px; }
+  /* Phones keep the header to Back, the switch, details and Save: the key
+     is in the details, and a section's name in the song opens its panel. */
+  .app-bar-row > .ce-bar.docked :is(.ce-bar-key, .ce-bar-section) { display: none; }
+  .ce-flow > .ce-stanza::before { content: attr(data-label) " ▾"; }
 }
 @media (min-width: 900px) {
   .page-actions:has(> .ce-modes) { position: absolute; left: 50%; margin: 0; transform: translateX(-50%); }

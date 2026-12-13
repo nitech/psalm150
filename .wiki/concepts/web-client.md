@@ -313,8 +313,11 @@ are not affected.
   floats at the bottom elsewhere moves into it; its panels drop down from
   it). The header has the rail's grey (`--rail-bg`), so it is not white on
   white in the light theme. The song is up to 880 px wide, and ChordPro with
-  its preview beside it up to 1480 px. Narrower windows get the
-  phone layout: the switch beside Back and the floating bar.
+  its preview beside it up to 1480 px. Narrower windows keep the bar in
+  the header too. On phones (below 900 px) the header is Back, the switch
+  as three icons, the cog and Save only: the key is in the cog's details,
+  a section's name in the song (with a ▾) opens its panel, and the
+  projector button is left out while a song is edited.
 - **Song bar** (`shared/songs/song-actions.ts`, the same in the desktop app; the bar is one pill like the desktop's button groups): few icons. Fixed: Back, the current set's **+**/**✓**
   (leaders, when a set is current), for songs with chords a **chords
   on/off** switch (a chord diagram icon, `chordChart`; lit when on,
@@ -455,7 +458,10 @@ are not affected.
   at the end of one joins the next). In Visual the bar also has a button
   with the type of the section the caret is in ("Verse"); it opens a panel
   (rounded, with a check by the type in use) to change the type, name the
-  section, add a note, move, duplicate or delete it. Notes and unknown lines are fixed grey rows
+  section, add a note, move, duplicate or delete it; tapping a section's
+  name in the song opens the same panel. Enter is taken at the key (not
+  left to the browser's line break, which webviews give differently), and
+  the words have the Mac's inline predictions and autocorrect off. Notes and unknown lines are fixed grey rows
   (tapping a note changes it). Typing within a line is the browser's; any
   change across lines (Enter, joins, a selection over several lines, cut,
   paste) is made on the model (`replaceRange`, `splitSection`,

@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-13
+* **Enter twice starts a new section in the song editor**: the shared editor (`shared/songs/words-editor.ts`) takes Enter at the key, and turns off the Mac webview's inline predictions and autocorrect in the words, so two Enters after a section start a new one and the section panel changes that one, not the section above. A section's name in the song also opens its panel. Pages touched: none (behaviour only).
+
 ## 2026-11-29
 * **Larger words on the projector**: audience lines are tighter (`line-height` 1.15, `0.1em` between lines, was 1.28 and 0.35em; `split.rs` mirrors them), and the largest font is 0.14 of the screen's height (was 0.1). Whether a stanza wraps is still judged against 0.1 of the height (`WRAP_REFERENCE_SCREEN_SHARE`), so lines that stayed whole still do. Pages touched: audience-display, slide-pipeline.
 
