@@ -80,6 +80,17 @@ pub mod state {
     }
 }
 
+/// Full screen on Windows and Linux (no taskbar or panel). On macOS the window
+/// is maximized instead: native full screen moves it to its own Space, and a
+/// projection window on the same display would then open on another Space.
+fn show_main_window_full_screen(main: &tauri::WebviewWindow) {
+    #[cfg(target_os = "macos")]
+    let _ = main.maximize();
+    #[cfg(not(target_os = "macos"))]
+    let _ = main.set_fullscreen(true);
+    let _ = main.show();
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -98,6 +109,12 @@ pub fn run() {
         })
         .setup(|app| {
             use tauri_plugin_global_shortcut::{GlobalShortcutExt, ShortcutState};
+
+            // The console starts hidden (tauri.conf.json) and fills the screen
+            // before it is shown, so it never flashes at its small size.
+            if let Some(main) = app.get_webview_window("main") {
+                show_main_window_full_screen(&main);
+            }
 
             app.handle()
                 .global_shortcut()

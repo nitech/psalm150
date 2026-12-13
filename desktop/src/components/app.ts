@@ -266,6 +266,7 @@ export class Psa150App extends Psa150Element {
     liveAlert: { state: true },
     stanzaNumberKeys: { state: true },
     windowMaximized: { state: true },
+    windowFullscreen: { state: true },
     projecting: { state: true },
     browsePaneWidth: { state: true },
     webResults: { state: true },
@@ -380,6 +381,7 @@ export class Psa150App extends Psa150Element {
   /** Number keys 1–9 jump to a stanza while projecting. */
   declare stanzaNumberKeys: boolean;
   declare windowMaximized: boolean;
+  declare windowFullscreen: boolean;
   declare projecting: boolean;
   declare browsePaneWidth: number;
   declare webResults: WebSearchCandidate[];
@@ -529,6 +531,7 @@ export class Psa150App extends Psa150Element {
     this.liveAlert = "";
     this.stanzaNumberKeys = readLocal(STANZA_NUMBER_KEYS_KEY) !== "off";
     this.windowMaximized = false;
+    this.windowFullscreen = false;
     this.projecting = false;
     const savedWidth = localStorage.getItem(BROWSE_PANE_WIDTH_KEY);
     const parsed = savedWidth ? Number.parseInt(savedWidth, 10) : Number.NaN;
@@ -574,10 +577,8 @@ export class Psa150App extends Psa150Element {
   private async initWindowChrome() {
     const win = getCurrentWebviewWindow();
     try {
-      this.windowMaximized = await win.isMaximized();
-      this.unlistenWindowResize = await win.onResized(async () => {
-        this.windowMaximized = await win.isMaximized();
-      });
+      await this.readWindowState();
+      this.unlistenWindowResize = await win.onResized(() => this.readWindowState());
     } catch (err) {
       console.error(err);
     }
@@ -592,10 +593,29 @@ export class Psa150App extends Psa150Element {
     await getCurrentWebviewWindow().minimize();
   }
 
+  private async readWindowState() {
+    const win = getCurrentWebviewWindow();
+    this.windowFullscreen = await win.isFullscreen();
+    this.windowMaximized = await win.isMaximized();
+  }
+
+  /** In full screen the button leaves it for a maximized window. */
   private async toggleWindowMaximize() {
     const win = getCurrentWebviewWindow();
-    await win.toggleMaximize();
-    this.windowMaximized = await win.isMaximized();
+    if (await win.isFullscreen()) {
+      await win.setFullscreen(false);
+      await win.maximize();
+    } else {
+      await win.toggleMaximize();
+    }
+    await this.readWindowState();
+  }
+
+  /** F11 (and Ctrl+Cmd+F on macOS) switch full screen on and off. */
+  private async toggleFullscreen() {
+    const win = getCurrentWebviewWindow();
+    await win.setFullscreen(!(await win.isFullscreen()));
+    await this.readWindowState();
   }
 
   private async closeWindow() {
@@ -2813,6 +2833,12 @@ export class Psa150App extends Psa150Element {
     // A sheet of the shared song modules (how to play a chord, the recorder)
     // takes the keys while it is open; Escape closes it, not the projection.
     if (document.querySelector("dialog.sheet[open]")) return;
+    const macFullscreen = event.ctrlKey && event.metaKey && !event.altKey && event.code === "KeyF";
+    if ((event.key === "F11" || macFullscreen) && !event.repeat) {
+      event.preventDefault();
+      void this.toggleFullscreen().catch((err) => console.error(err));
+      return;
+    }
     const digit = /^[0-9]$/.test(event.key);
     const numberShortcut = digit && this.stanzaNumberKeys &&
       !event.ctrlKey && !event.metaKey && !event.altKey &&
@@ -3253,11 +3279,11 @@ export class Psa150App extends Psa150Element {
           <button
             class="window-control"
             type="button"
-            title=${this.windowMaximized ? "Restore" : "Maximize"}
-            aria-label=${this.windowMaximized ? "Restore" : "Maximize"}
+            title=${this.windowFullscreen ? "Exit full screen (F11)" : this.windowMaximized ? "Restore" : "Maximize"}
+            aria-label=${this.windowFullscreen ? "Exit full screen" : this.windowMaximized ? "Restore" : "Maximize"}
             @click=${() => void this.toggleWindowMaximize()}
           >
-            ${this.windowMaximized
+            ${this.windowMaximized || this.windowFullscreen
               ? html`
                   <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
                     <path

@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-13
+* **The console starts full screen**: the main window is created hidden and shown already full screen on Windows and Linux (the taskbar is hidden), maximized on macOS (native full screen would put it on its own Space, away from a congregation window on the same display). F11, or Ctrl+Cmd+F, toggles full screen; the maximize button exits it to a maximized window. New capability `core:window:allow-set-fullscreen`. Pages touched: operator-console, index.
+
 ## 2026-11-29
 * **Larger words on the projector**: audience lines are tighter (`line-height` 1.15, `0.1em` between lines, was 1.28 and 0.35em; `split.rs` mirrors them), and the largest font is 0.14 of the screen's height (was 0.1). Whether a stanza wraps is still judged against 0.1 of the height (`WRAP_REFERENCE_SCREEN_SHARE`), so lines that stayed whole still do. Pages touched: audience-display, slide-pipeline.
 

@@ -56,6 +56,14 @@ sets `data-theme="dark"`, so the console is always dark.
 
 ## Layout
 
+The window starts hidden (`visible: false`) and `show_main_window_full_screen`
+in `lib.rs` fills the screen before showing it: OS full screen on Windows and
+Linux (no taskbar or panel), maximized on macOS, because native full screen
+there moves the window to its own Space and a congregation window on the
+same display would open on another one. F11 (and Ctrl+Cmd+F) toggles full
+screen; in full screen the maximize button reads "Exit full screen" and
+leaves it for a maximized window.
+
 Custom title bar (`data-tauri-drag-region`; double-click maximises; min/max/
 close buttons) with the brand on the left and two toolbar groups on the
 right, then a **browse pane** (search
