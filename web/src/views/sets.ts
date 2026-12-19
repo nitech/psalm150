@@ -15,6 +15,7 @@ import {
   copyText,
   dateBadge,
   errorMessage,
+  confirmAsk,
   escapeHtml,
   readPreference,
   searchClear,
@@ -284,8 +285,8 @@ async function openShareSheet(ctx: AppContext, set: SetDetail, onChange: (shared
       const title = set.service_date ? `${set.name} · ${serviceDate(set.service_date, true)}` : set.name;
       void navigator.share({ title, text: `${title} · ${ctx.session.church_name}`, url: sharedSetUrl(share.key) }).catch(() => undefined);
     } else if (target.closest("#share-stop")) {
-      if (!confirm(t("Stop sharing this set? The link stops working for everyone who has it."))) return;
       void act(async () => {
+        if (!(await confirmAsk(t("Stop sharing this set? The link stops working for everyone who has it."), t("Stop sharing")))) return;
         await ctx.api.stopSharingSet(set.id);
         share = null;
         onChange(false);
@@ -796,10 +797,10 @@ export async function setEditor(ctx: AppContext, [setId]: string[]): Promise<Cle
   };
   if (existing) setupBar(existing);
   const unbindBar = bindBarActions(ctx.main);
-  ctx.main.addEventListener("click", (event) => {
+  ctx.main.addEventListener("click", async (event) => {
     if (!(event.target as HTMLElement).closest("[data-action='delete-set']")) return;
     const name = nameInput.value.trim() || defaultSetName(dateInput.value || null);
-    if (!saved || !confirm(t("Delete “{name}” for everyone?", { name }))) return;
+    if (!saved || !(await confirmAsk(t("Delete “{name}” for everyone?", { name }), t("Delete")))) return;
     window.clearTimeout(timer);
     stale = true;
     void ctx.run(async () => {

@@ -19,7 +19,7 @@ import { holdScreen } from "./wake-lock.ts";
 import { appGoesBack, installedApp, slideBetween, swapScreen, takeBrowserAnimated } from "./transitions.ts";
 import "./install.ts";
 import type { SessionInfo, SetDetail, Session } from "./types.ts";
-import { dateBadge, errorMessage, escapeHtml, hideToast, installSearchClear, readPreference, setFormBusy, showToast } from "./ui.ts";
+import { confirmAsk, dateBadge, errorMessage, escapeHtml, hideToast, installSearchClear, readPreference, setFormBusy, showToast } from "./ui.ts";
 import { settingsHref, settingsPages, settingsView } from "./views/settings.ts";
 import { loadLanguage } from "./i18n.ts";
 import { locale, t, tn } from "../../shared/songs/i18n.ts";
@@ -73,7 +73,7 @@ for (const type of ["keydown", "pointerdown"]) {
 
 applyTheme();
 registerServiceWorker();
-setSongHost({ toast: (message, options) => showToast(message, options), holdScreen });
+setSongHost({ toast: (message, options) => showToast(message, options), confirm: (message) => confirmAsk(message), holdScreen });
 installLyricsCopy();
 installChordViewer();
 installSearchClear();

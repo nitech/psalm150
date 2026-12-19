@@ -4,7 +4,7 @@ import { pageHead, type AppContext } from "../context.ts";
 import { icon, type IconName } from "../icons.ts";
 import { installOption, promptInstall } from "../install.ts";
 import type { Role } from "../types.ts";
-import { errorMessage, escapeHtml, initials, readPreference, relativeDateInline, roleName, setFormBusy, showToast, writePreference } from "../ui.ts";
+import { confirmAsk, errorMessage, escapeHtml, initials, readPreference, relativeDateInline, roleName, setFormBusy, showToast, writePreference } from "../ui.ts";
 import { closeSheet, openSheet } from "../../../shared/songs/sheet.ts";
 import { LANGUAGES, deviceLanguage } from "../i18n.ts";
 import { t, tn } from "../../../shared/songs/i18n.ts";
@@ -188,10 +188,10 @@ const PAGES: Record<string, PageDraw> = {
     </div>
     <p class="muted">${t("Each desktop has a room, named after a flower unless you rename it. While it projects, anyone who types the room name at <strong>{address}</strong> can read the words on their own phone, as large as they need. A desktop's operator can also stop sharing it.", { address: `${escapeHtml(location.host)}/join` })}</p>`;
     ctx.main.querySelectorAll<HTMLButtonElement>("[data-public]").forEach((button) => {
-      button.addEventListener("click", () => {
+      button.addEventListener("click", async () => {
         const open = button.dataset.public === "true";
         if (open === church.public_library) return;
-        if (open && !confirm(t("Let anyone read every song in this library without signing in?"))) return;
+        if (open && !(await confirmAsk(t("Let anyone read every song in this library without signing in?")))) return;
         void ctx.run(async () => {
           const updated = await ctx.api.updateChurch({ public_library: open });
           ctx.setPublic(updated.public_library);
@@ -223,8 +223,8 @@ const PAGES: Record<string, PageDraw> = {
       ${ctx.canEdit ? `<button class="list-row" id="new-token">${icon("link")}<span class="row-main"><strong>${t("Create a token by hand")}</strong><small>${t("For desktops that cannot open a browser")}</small></span></button>` : ""}
     </div>`;
     ctx.main.querySelectorAll<HTMLButtonElement>(".revoke").forEach((button) => {
-      button.addEventListener("click", () => {
-        if (!confirm(t("Revoke access for {name}? It will stop synchronizing.", { name: button.dataset.name ?? "" }))) return;
+      button.addEventListener("click", async () => {
+        if (!(await confirmAsk(t("Revoke access for {name}? It will stop synchronizing.", { name: button.dataset.name ?? "" }), t("Revoke")))) return;
         void ctx.run(async () => {
           await ctx.api.revokeDeviceToken(String(button.dataset.device));
           removeRow(button);
@@ -252,8 +252,8 @@ const PAGES: Record<string, PageDraw> = {
       <button class="list-row" id="new-api-token">${icon("plus")}<span class="row-main"><strong>${t("Create an API token")}</strong><small>${t("For a script or another program")}</small></span></button>`}
     </div>`;
     ctx.main.querySelectorAll<HTMLButtonElement>(".revoke-api-token").forEach((button) => {
-      button.addEventListener("click", () => {
-        if (!confirm(t("Revoke the API token “{name}”? Programs using it stop working.", { name: button.dataset.name ?? "" }))) return;
+      button.addEventListener("click", async () => {
+        if (!(await confirmAsk(t("Revoke the API token “{name}”? Programs using it stop working.", { name: button.dataset.name ?? "" }), t("Revoke")))) return;
         void ctx.run(async () => {
           await ctx.api.revokeApiToken(String(button.dataset.token));
           removeRow(button);

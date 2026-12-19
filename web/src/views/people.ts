@@ -2,7 +2,7 @@ import { setTitle } from "../../../shared/songs/a11y.ts";
 import { emptyState, pageHead, type AppContext } from "../context.ts";
 import { icon } from "../icons.ts";
 import type { AccountLink, AccountLinkResponse, Member, Role } from "../types.ts";
-import { errorMessage, escapeHtml, initials, roleName, setFormBusy, showToast } from "../ui.ts";
+import { confirmAsk, errorMessage, escapeHtml, initials, roleName, setFormBusy, showToast } from "../ui.ts";
 import { closeSheet, openSheet } from "../../../shared/songs/sheet.ts";
 import { locale, t } from "../../../shared/songs/i18n.ts";
 
@@ -258,7 +258,7 @@ function openMemberSheet(ctx: AppContext, member: Member): void {
   sheet.querySelector("#toggle-disabled")?.addEventListener("click", async (event) => {
     const button = event.currentTarget as HTMLButtonElement;
     const disable = !member.disabled;
-    if (disable && !confirm(t("Disable {name}? They are signed out, and their API tokens stop working.", { name: member.display_name }))) return;
+    if (disable && !(await confirmAsk(t("Disable {name}? They are signed out, and their API tokens stop working.", { name: member.display_name })))) return;
     button.disabled = true;
     try {
       await ctx.api.updateMember(member.user_id, { disabled: disable });
@@ -274,7 +274,7 @@ function openMemberSheet(ctx: AppContext, member: Member): void {
     const question = you
       ? t("Leave {church}? You will be signed out.", { church: ctx.session.church_name })
       : t("Remove {name} from {church}? They are signed out; the songs and sets they saved stay.", { name: member.display_name, church: ctx.session.church_name });
-    if (!confirm(question)) return;
+    if (!(await confirmAsk(question))) return;
     button.disabled = true;
     try {
       await ctx.api.removeMember(member.user_id);

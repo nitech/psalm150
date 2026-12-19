@@ -1125,3 +1125,8 @@ a, button, .list-row { -webkit-tap-highlight-color: transparent; touch-action: m
 @media (min-width: 900px) {
   .chord-dock { left: calc(var(--rail-w) + 2 * var(--pane-gap)); right: calc(2 * var(--pane-gap)); bottom: calc(var(--dock-h) + 2 * var(--pane-gap)); border: 1px solid var(--psa-border); border-radius: var(--psa-radius-lg); }
 }
+
+/* confirmAsk: a question with Cancel and its answer, instead of the browser's confirm(). */
+.confirm-sheet { max-width: 440px; }
+.confirm-sheet .sheet-body h2.confirm-question { margin-right: 0; font-size: 17px; font-weight: 600; line-height: 1.4; }
+.confirm-actions { display: flex; justify-content: flex-end; gap: var(--psa-space-2); margin-top: var(--psa-space-4); }

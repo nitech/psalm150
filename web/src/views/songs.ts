@@ -29,7 +29,7 @@ import {
 } from "../song-render.ts";
 import { foundBefore, keepFound, onlineRows, ONLINE_MIN_CHARS, takeOnlineDraft } from "./online-song.ts";
 import type { KeyMode, OnlineSong, SongDetail, SongKeyCount, SongSort, SongSummary, SortDirection } from "../types.ts";
-import { copyText, errorMessage, escapeHtml, readPreference, relativeDateInline, searchClear, serviceDate, setFormBusy, showFormError, showToast, today, writePreference } from "../ui.ts";
+import { confirmAsk, copyText, errorMessage, escapeHtml, readPreference, relativeDateInline, searchClear, serviceDate, setFormBusy, showFormError, showToast, today, writePreference } from "../ui.ts";
 
 /** Kept while the tab is open so Back returns to the same search. */
 let lastSearch = "";
@@ -848,12 +848,14 @@ export function songPage(ctx: LibraryContext, song: SongDetail, place: SongPlace
         <a class="button primary small" href="#/songs/${song.id}/edit">${t("Continue editing")}</a>
         <button type="button" class="button secondary small">${t("Discard changes")}</button>`;
       draftHolder.hidden = false;
-      draftHolder.querySelector("button")!.addEventListener("click", () => void ctx.run(async () => {
-        if (!confirm(t("Discard your changes to this song?"))) return;
-        await ctx.api.discardDraft(song.id);
-        draftHolder.hidden = true;
-        showToast(t("Discarded your changes."));
-      }));
+      draftHolder.querySelector("button")!.addEventListener("click", async () => {
+        if (!(await confirmAsk(t("Discard your changes to this song?"), t("Discard changes")))) return;
+        void ctx.run(async () => {
+          await ctx.api.discardDraft(song.id);
+          draftHolder.hidden = true;
+          showToast(t("Discarded your changes."));
+        });
+      });
     }).catch(() => undefined);
   }
 
@@ -994,8 +996,8 @@ export function songPage(ctx: LibraryContext, song: SongDetail, place: SongPlace
  * delete the API can undo (`POST /songs/{id}/restore`). A song saved since
  * this page read it is not deleted, so a newer edit is never lost unseen.
  */
-function deleteSong(ctx: LibraryContext, song: SongDetail): Promise<void> {
-  if (!confirm(t("Delete “{name}” for everyone?", { name: song.title }))) return Promise.resolve();
+async function deleteSong(ctx: LibraryContext, song: SongDetail): Promise<void> {
+  if (!(await confirmAsk(t("Delete “{name}” for everyone?", { name: song.title }), t("Delete")))) return;
   return ctx.run(async () => {
     try {
       await ctx.api.deleteSong(song.id, song.revision_id);
@@ -1087,7 +1089,7 @@ export async function songEditor(ctx: AppContext, [songId]: string[]): Promise<C
   // Your unsaved changes from before (song.id null: the new song you started).
   const draftKey = song?.id ?? null;
   let draft = await ctx.api.getDraft(draftKey).catch(() => null);
-  if (found && draft && !confirm(t("You have a new song you did not add, “{title}”. Replace it with this one?", { title: draft.title || t("Untitled") }))) {
+  if (found && draft && !(await confirmAsk(t("You have a new song you did not add, “{title}”. Replace it with this one?", { title: draft.title || t("Untitled") })))) {
     // Kept: the earlier song opens instead of the one found.
   } else if (found) {
     draft = null;
@@ -1148,13 +1150,15 @@ export async function songEditor(ctx: AppContext, [songId]: string[]): Promise<C
   // Leaving for another screen: kept before that screen reads your drafts.
   const stopLeave = onLeave(() => keep(true));
 
-  ctx.main.querySelector<HTMLButtonElement>("[data-discard-draft]")?.addEventListener("click", () => void ctx.run(async () => {
-    if (!confirm(song ? t("Discard your changes to this song?") : t("Discard this new song?"))) return;
-    done = true;
-    await ctx.api.discardDraft(draftKey);
-    showToast(t("Discarded your changes."));
-    ctx.navigate(back, true);
-  }));
+  ctx.main.querySelector<HTMLButtonElement>("[data-discard-draft]")?.addEventListener("click", async () => {
+    if (!(await confirmAsk(song ? t("Discard your changes to this song?") : t("Discard this new song?"), t("Discard changes")))) return;
+    void ctx.run(async () => {
+      done = true;
+      await ctx.api.discardDraft(draftKey);
+      showToast(t("Discarded your changes."));
+      ctx.navigate(back, true);
+    });
+  });
 
   const message = form.querySelector<HTMLElement>(".form-message")!;
   form.addEventListener("submit", async (event) => {

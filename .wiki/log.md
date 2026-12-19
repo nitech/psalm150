@@ -1,5 +1,8 @@
 # Directory Update Log
 
+## 2026-12-19
+* **Confirmations in the app's own sheet**: every question before something hard to undo (delete a song or a set, discard changes or a new song, revoke a desktop or an API token, disable or remove a person, open the library, stop sharing a set, replace a new song with one found online) is asked in a sheet with Cancel and the answer (`confirmAsk` in `web/src/ui.ts`, also the song modules' `confirm` host), not with the browser's `confirm()`. A browser that has stopped showing a page's dialogs answers `confirm()` with No at once, so Delete song and Discard changes seemed to do nothing. Pages touched: none (behaviour only).
+
 ## 2026-12-07
 * **Online songs are looked at first, and found from every song search**: tapping a song found online opens its page (`#/songs/online/N`, `views/online-song.ts`) to read; nothing is saved until **Add to library** or **Edit before adding** there. The editor no longer makes a draft of an unchanged online song, so the next result stops asking to replace "a new song you did not add". A set's search, Add songs and the remote's Project a song offer **Search online** like Songs does. Pages touched: online-search, web-client.
 

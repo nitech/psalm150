@@ -1,6 +1,7 @@
 import { icon } from "./icons.ts";
 import { escapeHtml } from "../../shared/songs/format.ts";
 import { locale, t } from "../../shared/songs/i18n.ts";
+import { closeSheet, openSheet } from "../../shared/songs/sheet.ts";
 
 export {
   clock,
@@ -245,5 +246,33 @@ export function installSearchClear(): void {
     input.value = "";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     input.focus();
+  });
+}
+
+/**
+ * Asks before something that is hard to undo, in a sheet of the app's own:
+ * Cancel and `yes` (OK unless named). The browser's `confirm()` is not used,
+ * as a browser may stop showing its dialogs for a page (Chrome's "prevent
+ * this page from creating additional dialogs", some installed apps), and
+ * then answers No at once: the button seems to do nothing. Escape, a tap
+ * outside or a swipe down is No.
+ */
+export function confirmAsk(question: string, yes = t("OK")): Promise<boolean> {
+  return new Promise((resolve) => {
+    let answer = false;
+    const sheet = openSheet(`<h2 class="confirm-question">${escapeHtml(question)}</h2>
+      <div class="confirm-actions">
+        <button type="button" class="button secondary" data-answer="no">${escapeHtml(t("Cancel"))}</button>
+        <button type="button" class="button primary" data-answer="yes">${escapeHtml(yes)}</button>
+      </div>`, { closeButton: false });
+    sheet.classList.add("confirm-sheet");
+    sheet.querySelector<HTMLElement>("[data-answer='yes']")?.focus();
+    sheet.addEventListener("click", (event) => {
+      const button = (event.target as HTMLElement).closest<HTMLElement>("[data-answer]");
+      if (!button) return;
+      answer = button.dataset.answer === "yes";
+      closeSheet(sheet);
+    });
+    sheet.addEventListener("close", () => resolve(answer));
   });
 }
